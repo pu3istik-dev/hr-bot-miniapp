@@ -148,7 +148,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       <label>Опыт работы</label>
       <div class="stepper">
         <button type="button" id="minus" aria-label="Уменьшить опыт">−</button>
-        <output id="exp-out">2 <span>года</span></output>
+        <output id="exp-out">0 <span>лет</span></output>
         <button type="button" id="plus" aria-label="Увеличить опыт">+</button>
       </div>
       <label>Навыки</label>
@@ -253,7 +253,7 @@ const VACANCIES = {
   analyst:    {title:"Аналитик данных", skills:[["SQL",1],["Excel",1],["Python",1],["Power BI",0],["Pandas",0],["Статистика",0]]},
   support:    {title:"Специалист поддержки", skills:[["Коммуникация",1],["Windows",1],["Linux",0],["Английский",0]]},
 };
-let vacancy = "python_dev", exp = 2;
+let vacancy = "python_dev", exp = 0;
 const chosen = new Set();
 function renderVacancies(){
   $("vacancies").innerHTML = "";
@@ -301,6 +301,30 @@ const META = {
 };
 const SYNONYMS = {"питон":"python","пайтон":"python","базы данных":"sql","баз данных":"sql","бд":"sql","mysql":"sql","postgresql":"sql","postgres":"sql","гит":"git","гитхаб":"git","github":"git","докер":"docker","линукс":"linux","эксель":"excel","английский язык":"английский"};
 function pyRound(x){ const f = Math.floor(x), d = x - f; if (d > 0.5) return f + 1; if (d < 0.5) return f; return (f % 2 === 0) ? f : f + 1; }
+const KB_ROWS = ["йцукенгшщзхъ","фывапролджэ","ячсмитьбю","qwertyuiop","asdfghjkl","zxcvbnm"];
+const VOWELS = new Set([..."аеёиоуыэюяaeiou"]);
+function wordGibberish(w){
+  if (w.length < 4) return false;
+  if (new Set(w).size === 1) return true;
+  for (const row of KB_ROWS){ if (row.includes(w) || [...row].reverse().join("").includes(w)) return true; }
+  const letters = [...w].filter(c => /\p{L}/u.test(c));
+  if (letters.length && !letters.some(c => VOWELS.has(c))) return true;
+  let run = 0;
+  for (const c of letters){ run = VOWELS.has(c) ? 0 : run + 1; if (run >= 5) return true; }
+  return false;
+}
+function gibberishFieldCount(d){
+  let bad = 0;
+  for (const val of [d.skills, d.last_job, d.education, d.city, d.about]){
+    if (!val) continue;
+    const words = String(val).toLowerCase().match(/[a-zа-яё]+/g) || [];
+    if (!words.length) continue;
+    const hasGib = words.some(wordGibberish);
+    const hasNormal = words.some(w => w.length >= 4 && !wordGibberish(w));
+    if (hasGib && !hasNormal) bad++;
+  }
+  return bad;
+}
 function g(x){ return String(parseFloat(x.toFixed(6))); }
 function scoreResume(d){
   const v = META[d.vacancy_id] || META.python_dev;
@@ -315,7 +339,7 @@ function scoreResume(d){
   const skillPts = pyRound(60 * foundReq.length / Math.max(1, v.req.length));
   const expPts = years >= v.min ? 30 : pyRound(30 * years / v.min);
   const nicePts = v.nice.length ? pyRound(10 * foundNice.length / v.nice.length) : 0;
-  const total = skillPts + expPts + nicePts;
+  let total = skillPts + expPts + nicePts;
   const reasons = [
     `Обязательные навыки: ${foundReq.length}/${v.req.length} → ${skillPts}/60`,
     `Опыт: ${g(years)} лет (нужно ≥${g(v.min)}) → ${expPts}/30`,
@@ -327,6 +351,11 @@ function scoreResume(d){
   else if (total >= v.pass) verdict = "passed";
   else if (total >= v.review) verdict = "review";
   else verdict = "rejected";
+  if (gibberishFieldCount(d) >= 2) {
+    total = Math.min(total, 49);
+    verdict = "rejected";
+    reasons.push("Анти-мусор: поля анкеты заполнены случайным набором букв — балл ограничен 49, нужна настоящая анкета.");
+  }
   return {total, verdict, reasons, v};
 }
 function onboardingPlan(name, v){
