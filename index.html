@@ -408,7 +408,16 @@ $("submit").onclick = ()=>{
     if (tg && tg.initData) tg.sendData(JSON.stringify(d));
     renderResult(d, scoreResume(d));
     $("form-view").style.display="none"; $("done").classList.add("show");
-    window.scrollTo(0,0);
+    if (tg) tg.expand();
+    const toResult = ()=>{
+      window.scrollTo(0,0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      $("done").scrollIntoView({block:"start", behavior:"auto"});
+    };
+    toResult();
+    setTimeout(toResult, 60);
+    setTimeout(toResult, 350);
     if (!tg) {
       $("copytext2").textContent =
 `Опыт работы (лет): ${d.experience}
