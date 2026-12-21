@@ -261,6 +261,9 @@ input::placeholder{color:var(--faint)}
 .shake{animation:shake .4s var(--ease-out)}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 .qnav{display:grid;grid-template-columns:104px 1fr;gap:10px}
+.q-tools{display:flex;justify-content:center;gap:36px;margin-top:14px}
+.q-tool{background:none;border:0;color:var(--faint);font:500 13.5px var(--sans);padding:8px 4px;cursor:pointer}
+.q-tool:active{color:var(--ink)}
 .pulse{animation:pulse 1.6s var(--ease-out) infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 </style>
@@ -375,7 +378,7 @@ input::placeholder{color:var(--faint)}
   </section>
 
   <section class="screen" id="s-gate">
-    <div class="top"><span class="wordmark">HR<em>·</em>Bot</span><span class="where">панель HR</span></div>
+    <div class="top"><button class="back" onclick="exitGate()">← Назад</button><span class="where">панель HR</span></div>
     <div style="height:64px"></div>
     <h1 class="display" style="font-size:44px;text-align:center">Код<br>доступа</h1>
     <div style="height:20px"></div>
@@ -390,6 +393,7 @@ input::placeholder{color:var(--faint)}
     <p class="code-err" id="code-err"></p>
     <div class="spacer"></div>
     <button class="btn" onclick="checkCode()">Войти в панель <span class="arr">→</span></button>
+    <button class="hr-link" onclick="blurAll()">Готово, скрыть клавиатуру</button>
     <button class="hr-link" data-go="s-start">Я кандидат</button>
   </section>
 
@@ -836,6 +840,12 @@ function renderDetail(id){
     <p class="hint" style="margin-top:14px">Решение принимает HR. При принятии кандидату в бот уйдёт сообщение и план онбординга.</p>`;
 }
 let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
 function decide(id,status){
   const a=APPS.find(x=>x.id===id); a.status=status;
   renderStats(); renderFilters(); renderList(); renderDetail(id);
@@ -916,7 +926,18 @@ function finishInterview(){
   if(tg && tg.initData){
     const payload={type:'application',vacancy:interview.vacancy,name:interview.name,
       answers:QUESTIONS[interview.vacancy].map((q,i)=>({q,a:interview.answers[i]}))};
-    setTimeout(()=>tg.sendData(JSON.stringify(payload)),900);
+    // Telegram sendData принимает максимум 4096 байт: длинные ответы
+    // аккуратно сокращаем, иначе заявка молча не уйдёт.
+    const enc=new TextEncoder();
+    let data=JSON.stringify(payload);
+    while(enc.encode(data).length>4000){
+      let longest=payload.answers.reduce((m,p,i)=>p.a.length>payload.answers[m].a.length?i:m,0);
+      const a=payload.answers[longest].a;
+      if(a.length<60) break;
+      payload.answers[longest].a=a.slice(0,Math.floor(a.length*0.85)).trimEnd()+'…';
+      data=JSON.stringify(payload);
+    }
+    setTimeout(()=>tg.sendData(data),900);
     return;
   }
   setTimeout(()=>{
@@ -940,13 +961,13 @@ document.getElementById('faq-list').innerHTML=FAQ.map(([q,a],i)=>`
   <div class="ans">${esc(a).replace(/\n/g,'<br>')}</div></details>`).join('');
 
 /* код доступа HR */
-function openGate(){ pendingScreen='s-hr'; go('s-gate'); focusCode(); }
-function focusCode(){
-  const inputs=document.querySelectorAll('#code-row input');
-  inputs.forEach(i=>i.value='');
+function openGate(){ pendingScreen='s-hr'; go('s-gate'); clearCode(); }
+function clearCode(){
+  document.querySelectorAll('#code-row input').forEach(i=>i.value='');
   document.getElementById('code-err').textContent='';
-  setTimeout(()=>inputs[0].focus(),350);
 }
+function blurAll(){ if(document.activeElement) document.activeElement.blur(); }
+function exitGate(){ blurAll(); clearCode(); go('s-start'); }
 document.querySelectorAll('#code-row input').forEach((inp,i,all)=>{
   inp.addEventListener('input',()=>{
     inp.value=inp.value.replace(/\D/g,'').slice(0,1);
@@ -960,6 +981,7 @@ document.querySelectorAll('#code-row input').forEach((inp,i,all)=>{
 function checkCode(){
   const code=[...document.querySelectorAll('#code-row input')].map(i=>i.value).join('');
   if(code==='111'){
+    blurAll(); clearCode();
     hrUnlocked=true;
     if(pendingScreen==='s-detail') renderDetail(currentId);
     go(pendingScreen);
@@ -967,7 +989,7 @@ function checkCode(){
     document.getElementById('code-err').textContent='Неверный код. Панель HR закрыта для посторонних.';
     const row=document.getElementById('code-row');
     row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
-    focusCode();
+    clearCode();
   }
 }
 function lockHR(){ hrUnlocked=false; go('s-start'); }
@@ -983,6 +1005,9 @@ function applyTheme(t){
 applyTheme((()=>{ try{ return localStorage.getItem('hrbot-theme')||'light'; }catch(e){ return 'light'; } })());
 document.getElementById('theme-toggle').addEventListener('click',()=>{
   applyTheme(document.documentElement.dataset.theme==='dark' ? 'light' : 'dark');
+});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('input,textarea')) blurAll();
 });
 document.addEventListener('touchmove',e=>{
   if(!e.target.closest('.screen')) e.preventDefault();
