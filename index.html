@@ -352,6 +352,10 @@ input::placeholder{color:var(--faint)}
       <button class="btn ghost" id="q-back" onclick="prevQuestion()">Назад</button>
       <button class="btn" id="q-next" onclick="nextQuestion()">Далее <span class="arr">→</span></button>
     </div>
+    <div class="q-tools">
+      <button class="q-tool" onclick="restartInterview()">Начать заново</button>
+      <button class="q-tool" onclick="cancelInterview()">Отменить всё</button>
+    </div>
   </section>
 
   <section class="screen" id="s-analyzing">
@@ -874,6 +878,14 @@ function renderQuestion(){
   document.getElementById('q-hint').style.color='';
   document.getElementById('q-next').innerHTML = i===9 ? 'Отправить заявку <span class="arr">→</span>' : 'Далее <span class="arr">→</span>';
   document.getElementById('s-q').scrollTop=0;
+}
+function restartInterview(){
+  interview.idx=0; interview.answers=Array(10).fill(''); interview.warned=false;
+  renderQuestion(); toast('Собеседование начато заново');
+}
+function cancelInterview(){
+  interview.started=false; interview.idx=0; interview.answers=Array(10).fill('');
+  interview.warned=false; go('s-start'); toast('Собеседование отменено');
 }
 function saveAnswer(){ interview.answers[interview.idx]=document.getElementById('answer').value.trim(); }
 function nextQuestion(){
