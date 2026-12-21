@@ -1,436 +1,981 @@
 <!DOCTYPE html>
-<html lang="ru" data-type="software" data-radius="soft" data-buttons="solid">
+<html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="page-type" content="software">
-<meta name="site-kind" content="software">
-<meta name="description" content="Анкета кандидата HR-Bot: вакансия, опыт и навыки. Навыки дают 60 баллов из 100, результат приходит в чат с ботом.">
-<title>Анкета кандидата, HR-Bot</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HR-Bot — Mini App, HR-Bot</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wdth,wght@0,104,400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* tasteskill 2.5 build v10, full re-deal at the user's word. kind: software. deal: hero triptych (headline, a collage of the product's own pieces changing set every 2.8 s, one large action), palette soot-pale-lime (the near-black desk of a recruiter's evening screen, one lime marker), pairing Mona Sans + Geist Mono, radius soft, buttons solid, rhythm surface-pairs, mark wordmark, moment counter-rolls on the proof figures. */
+/* Hallmark · genre: editorial · tone: luxury, light · signature: oversized serif numerals over hairlines
+   critique: P5 H5 E5 S5 R5 V4 */
 :root{
-  --p-bg:#0f0f0f; --p-surface:#1a1a1a; --p-ink:#ffffff; --p-muted:#8f8f8f;
-  --p-accent:#dafa9c; --p-accent-ink:#0f0f0f; --p-action:#dafa9c; --p-action-ink:#0f0f0f;
-  --p-line:#2c2c2c; --p-field:#161616; --p-danger:#ff8a80;
-  --font-display:"Mona Sans", system-ui, sans-serif;
-  --font-text:"Mona Sans", system-ui, sans-serif;
-  --font-mono:"Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+  --paper:#faf6ee;
+  --paper-2:#f3ecdd;
+  --ink:#1c1913;
+  --dim:#5f5748;
+  --faint:#8d8471;
+  --champagne:#a97f3d;
+  --emerald:#1e6b4f;
+  --sapphire:#2e4a7a;
+  --burgundy:#8a3324;
+  --amber:#9c6208;
+  --slate:#5f6b7a;
+  --line:rgba(28,25,19,.15);
+  --line-strong:rgba(28,25,19,.38);
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --sans:"Manrope",-apple-system,"Segoe UI",sans-serif;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --field:#fffdf7;
+  --tabbar-bg:rgba(250,246,238,.92);
 }
-*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-html,body{overflow-x:clip}
-body{margin:0; background:var(--p-bg); color:var(--p-ink); font-family:var(--font-text); font-size:16px; line-height:1.5}
-main{max-width:560px; margin:0 auto; padding:28px 20px calc(28px + env(safe-area-inset-bottom))}
-.wordmark{font-family:var(--font-mono); font-size:14px; letter-spacing:0.08em; color:var(--p-accent); margin-bottom:18px}
-h1{font-family:var(--font-display); font-weight:500; font-stretch:104%; font-size:38px; line-height:1.04; letter-spacing:-0.04em; margin:0 0 12px; text-wrap:balance}
-.lead{color:var(--p-muted); font-size:16px; margin:0 0 22px; max-width:46ch}
-.lead strong{color:var(--p-ink); font-weight:500}
-.stats{display:flex; gap:12px; margin-bottom:22px}
-.stat{flex:1; background:var(--p-surface); border:1px solid var(--p-line); border-radius:14px; padding:12px 14px}
-.stat .num{font-family:var(--font-mono); font-size:26px; font-weight:500; display:flex; overflow:hidden; height:34px; line-height:34px}
-.stat .num .col{display:inline-block; overflow:hidden; height:34px}
-.stat .num .strip{display:block}
-.stat .num .strip span{display:block; height:34px}
-.stat .cap{color:var(--p-muted); font-size:12px; margin-top:2px}
-.collage{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:8px}
-.piece{background:var(--p-surface); border:1px solid var(--p-line); border-radius:14px; padding:12px; min-height:86px;
-  transition:opacity 300ms ease, transform 300ms ease}
-.piece.out{opacity:0; transform:translateY(6px)}
-.piece .k{font-family:var(--font-mono); font-size:11px; color:var(--p-accent); letter-spacing:0.06em; margin-bottom:6px}
-.piece .v{font-size:13px; line-height:1.4}
-.piece .v b{font-weight:600}
-.collage-bar{display:flex; justify-content:flex-end; margin-bottom:18px}
-.pause-btn{background:none; border:1px solid var(--p-line); color:var(--p-muted); border-radius:999px; min-height:36px;
-  padding:6px 14px; font:inherit; font-size:13px; cursor:pointer}
-.window{background:var(--p-field); border:1px solid var(--p-line); border-radius:20px; padding:24px 20px}
-section{margin-top:26px}
-section:first-child{margin-top:0}
-h2{font-size:12px; font-weight:500; letter-spacing:0.07em; text-transform:uppercase; color:var(--p-muted); margin:0 0 12px}
-label{display:block; font-weight:500; margin:18px 0 6px}
-label:first-of-type{margin-top:0}
-.options{display:grid; gap:8px}
-.options + label{margin-top:18px}
-.option{display:flex; align-items:center; gap:10px; width:100%; min-height:52px; padding:10px 16px; cursor:pointer;
-  background:var(--p-field); border:1.5px solid var(--p-line); border-radius:14px;
-  font:inherit; color:var(--p-ink); text-align:left;
-  transition:transform 160ms ease, border-color 160ms ease, background-color 160ms ease}
-.option .t{font-weight:500}
-.option .req{color:var(--p-muted); font-size:13px}
-.option .mark2{margin-left:auto; flex:none; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--p-line);
-  display:grid; place-items:center; color:var(--p-accent-ink)}
-.option .mark2 svg{width:12px; height:12px; opacity:0}
-.option.sel{border-color:var(--p-accent); background:var(--p-surface)}
-.option.sel .mark2{background:var(--p-accent); border-color:var(--p-accent)}
-.option.sel .mark2 svg{opacity:1}
-.option.box .mark2{border-radius:6px}
-@media (hover:hover) and (pointer:fine){ .option:hover{transform:translateY(-2px); border-color:var(--p-accent)} }
-.option:active{transform:scale(0.98)}
-input[type="text"],textarea{width:100%; background:var(--p-surface); border:1.5px solid transparent; border-radius:12px;
-  padding:12px 16px; font:inherit; color:var(--p-ink); outline:none}
-input[type="text"]::placeholder,textarea::placeholder{color:var(--p-muted)}
-textarea{resize:vertical; min-height:72px}
-input[type="text"]:focus,textarea:focus{border-color:var(--p-accent); background:var(--p-field)}
-input.err{border-color:var(--p-danger)}
-.field-error{display:none; color:var(--p-danger); font-size:14px; margin-top:6px}
-.field-error.show{display:block}
-.stepper{display:flex; align-items:center; gap:14px}
-.stepper button{width:44px; height:44px; border-radius:50%; border:1.5px solid var(--p-line); background:var(--p-field);
-  color:var(--p-ink); font-size:22px; cursor:pointer; display:grid; place-items:center;
-  transition:transform 160ms ease, border-color 160ms ease}
-@media (hover:hover) and (pointer:fine){ .stepper button:hover{transform:translateY(-2px); border-color:var(--p-accent)} }
-.stepper button:active{transform:scale(0.94)}
-.stepper output{font-family:var(--font-mono); font-size:17px; min-width:84px; text-align:center}
-.stepper output span{color:var(--p-muted); font-size:14px}
-.submit{width:100%; min-height:56px; margin-top:28px; border:none; border-radius:14px; cursor:pointer;
-  background:var(--p-action); color:var(--p-action-ink); font:inherit; font-weight:600; font-size:17px;
-  transition:transform 160ms ease, opacity 160ms ease}
-@media (hover:hover) and (pointer:fine){ .submit:hover{transform:translateY(-2px)} }
-.submit:active{transform:scale(0.98)}
-.submit:disabled{opacity:0.55; cursor:not-allowed}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--p-accent); outline-offset:2px}
-.note{color:var(--p-muted); font-size:13px; margin-top:14px; text-align:center}
-#copybox{display:none; margin-top:24px}
-#copybox pre{white-space:pre-wrap; font-family:var(--font-mono); font-size:13px; background:var(--p-surface); border-radius:12px; padding:14px}
-#done{display:none; text-align:center; padding-top:48px}
-#done.show{display:block}
-#done .ok{width:56px; height:56px; border-radius:50%; background:var(--p-accent); color:var(--p-accent-ink);
-  display:grid; place-items:center; margin:0 auto 16px}
-#done .ok svg{width:28px; height:28px}
-#done h1{font-size:32px}
+:root[data-theme="dark"]{
+  --paper:#100e0b;
+  --paper-2:#171410;
+  --ink:#ece3d1;
+  --dim:#b6ab94;
+  --faint:#8a7f68;
+  --champagne:#c8a468;
+  --emerald:#4fae8a;
+  --sapphire:#7d9cc4;
+  --burgundy:#cf7a63;
+  --amber:#d9a44a;
+  --slate:#93a1b0;
+  --line:rgba(236,227,209,.16);
+  --line-strong:rgba(236,227,209,.38);
+  --field:#171410;
+  --tabbar-bg:rgba(16,14,11,.92);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden;overscroll-behavior:none;height:100%}
+body{position:fixed;inset:0;width:100%}
+body{
+  background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  height:100dvh;display:flex;flex-direction:column;align-items:center;
+}
+button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--champagne);outline-offset:2px}
 
-#done{text-align:left; padding-top:32px}
-#done .score-big{font-family:var(--font-display); font-weight:500; font-size:76px; line-height:1; letter-spacing:-0.01em}
-#done .score-big .score-max{font-family:var(--font-mono); font-size:18px; color:var(--p-muted); margin-left:8px}
-#done .verdict{display:inline-block; margin-top:14px; padding:7px 14px; border-radius:999px; font-weight:600; font-size:14px;
-  background:var(--p-surface); color:var(--p-ink); border:1px solid var(--p-line)}
-#done .verdict.passed{background:var(--p-accent); color:var(--p-accent-ink); border-color:transparent}
-#done .reasons{margin-top:22px; border-top:1px solid var(--p-line)}
-#done .reasons div{padding:10px 0; border-bottom:1px solid var(--p-line); font-size:15px}
-#done .plan{margin-top:22px; background:var(--p-surface); border-radius:14px; padding:18px; font-size:15px; line-height:1.55; white-space:pre-wrap}
-#done .plan-title{font-weight:600; margin-bottom:8px}
-#done .lead{margin-top:18px}
-#copybox2{display:none; margin-top:24px}
-#copybox2 pre{white-space:pre-wrap; font-family:var(--font-mono); font-size:13px; background:var(--p-surface); border-radius:12px; padding:14px}
+.switcher{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;padding:20px 16px 14px}
+.switcher button{
+  padding:8px 14px;border:1px solid var(--line-strong);border-radius:999px;
+  color:var(--dim);font-size:13px;font-weight:700;min-height:36px;background:transparent;
+  transition:color .25s var(--ease-out),background .25s var(--ease-out),transform .15s var(--ease-out);
+}
+.switcher button:active{transform:scale(.97)}
+.switcher button.on{color:var(--paper);background:var(--ink);border-color:var(--ink)}
 
-@media (prefers-reduced-motion: reduce){ *{transition-duration:0.01ms !important} }
+.phone{
+  width:min(480px,100%);height:100%;
+  background:var(--paper);position:relative;overflow:hidden;
+}
+.screen{
+  position:absolute;inset:0;padding:32px 30px 104px;
+  display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;transform:translateY(14px);
+  transition:opacity .45s var(--ease-out),transform .45s var(--ease-out);
+  overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+}
+.screen::-webkit-scrollbar{display:none}
+.screen.on{opacity:1;pointer-events:auto;transform:none}
+.rise{animation:rise .7s var(--ease-out) both}
+.rise.d1{animation-delay:.07s}.rise.d2{animation-delay:.14s}.rise.d3{animation-delay:.21s}.rise.d4{animation-delay:.28s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rise{animation:none}.screen{transition:none}}
+
+.top{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.wordmark{font-family:var(--serif);font-size:19px;font-weight:600}
+.wordmark em{font-style:italic;color:var(--champagne)}
+.top .where{font-size:13px;color:var(--faint)}
+.back{font-size:14px;font-weight:700;color:var(--dim);min-height:44px;display:flex;align-items:center;gap:6px}
+.back:active{transform:scale(.97)}
+
+h1.display{font-family:var(--serif);font-weight:500;font-size:clamp(44px,12vw,58px);line-height:1.04;letter-spacing:-.01em;overflow-wrap:break-word;min-width:0}
+.lede{color:var(--dim);font-size:16.5px;max-width:32ch}
+
+.btn{
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;min-height:58px;padding:0 22px;border-radius:2px;
+  background:var(--ink);color:var(--paper);font-size:16px;font-weight:700;
+  transition:transform .15s var(--ease-out),background .25s var(--ease-out);
+}
+.btn:active{transform:scale(.98)}
+.btn .arr{font-family:var(--serif);font-size:20px;font-weight:400}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-strong);font-weight:600}
+
+.facts{border-top:1px solid var(--line)}
+.facts .fact{display:flex;gap:18px;padding:18px 2px;border-bottom:1px solid var(--line);align-items:baseline}
+.facts .num{font-family:var(--serif);font-size:34px;line-height:1;min-width:52px}
+.facts .cap{font-size:15.5px;color:var(--dim);line-height:1.5}
+.facts .cap b{color:var(--ink);font-weight:800}
+
+.vac{display:block;width:100%;text-align:left;padding:24px 2px;border-bottom:1px solid var(--line);transition:transform .15s var(--ease-out)}
+.vac:active{transform:scale(.99)}
+.vac .row{display:flex;align-items:baseline;gap:16px}
+.vac .no{font-family:var(--serif);font-style:italic;font-size:17px;min-width:30px}
+.vac .name{font-family:var(--serif);font-size:27px;font-weight:500;line-height:1.15;flex:1}
+.vac .arr{font-family:var(--serif);font-size:22px;color:var(--faint);transition:transform .3s var(--ease-out),color .3s var(--ease-out)}
+.vac:hover .arr,.vac:focus-visible .arr{transform:translateX(4px);color:var(--champagne)}
+.vac .skills{display:block;margin:8px 0 0 46px;font-size:14px;color:var(--dim)}
+.vac .meta{display:block;margin:3px 0 0 46px;font-size:13px;color:var(--faint)}
+
+.progress{display:flex;align-items:baseline;gap:14px}
+.progress .count{font-family:var(--serif);font-size:15px;color:var(--dim);white-space:nowrap}
+.progress .count b{font-size:26px;font-weight:500;color:var(--champagne)}
+.progress .track{flex:1;height:2px;background:var(--line);position:relative}
+.progress .fill{position:absolute;inset:0 auto 0 0;width:30%;background:var(--champagne)}
+.qtext{font-family:var(--serif);font-size:29px;font-weight:500;line-height:1.28}
+textarea{
+  width:100%;min-height:170px;resize:none;background:var(--field);
+  border:1px solid var(--line);border-radius:2px;color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.6;padding:18px;
+}
+textarea::placeholder{color:var(--faint)}
+.hint{font-size:13.5px;color:var(--faint)}
+
+.steps{border-top:1px solid var(--line)}
+.step{display:flex;gap:18px;padding:20px 2px;border-bottom:1px solid var(--line);align-items:baseline}
+.step .no{font-family:var(--serif);font-style:italic;font-size:17px;min-width:30px}
+.step .t{font-weight:700;font-size:16px}
+.step .s{color:var(--dim);font-size:14px;margin-top:2px}
+.step.wait .t{color:var(--dim)}
+
+/* панель HR */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats div{padding:16px 6px 14px}
+.stats .num{font-family:var(--serif);font-size:30px;line-height:1}
+.stats .cap{font-size:11.5px;color:var(--faint);margin-top:6px;line-height:1.35}
+.filters{display:flex;gap:6px;flex-wrap:wrap;padding:18px 0 4px}
+.filters button{
+  padding:7px 12px;border:1px solid var(--line-strong);border-radius:999px;
+  font-size:13px;font-weight:700;color:var(--dim);min-height:36px;
+  transition:background .25s var(--ease-out),color .25s var(--ease-out),transform .15s var(--ease-out);
+}
+.filters button:active{transform:scale(.96)}
+.filters button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.filters .cnt{opacity:.65;font-weight:600}
+
+.app{display:block;width:100%;text-align:left;padding:18px 2px;border-bottom:1px solid var(--line);transition:transform .15s var(--ease-out)}
+.app:active{transform:scale(.99)}
+.app .head{display:flex;align-items:baseline;gap:12px}
+.app .score{font-family:var(--serif);font-size:30px;line-height:1;min-width:52px}
+.app .who{flex:1;min-width:0}
+.app .who .n{display:block;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .who .v{display:block;font-size:13px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .arr{font-family:var(--serif);font-size:20px;color:var(--faint)}
+.status{font-size:13px;font-weight:700;white-space:nowrap}
+.app .sum{display:block;margin:10px 0 0 64px;font-size:14px;color:var(--dim)}
+.app .flaw{display:block;margin:8px 0 0 64px;font-size:14px}
+.app .flaw span{color:var(--burgundy);font-weight:700}
+.empty{padding:34px 2px;color:var(--faint);font-size:15px}
+
+/* разбор заявки */
+.detail-head{display:flex;align-items:flex-end;gap:18px}
+.detail-score{font-family:var(--serif);font-size:76px;line-height:.95}
+.detail-score small{font-size:20px;color:var(--faint)}
+.pill{display:inline-block;padding:4px 12px;border:1px solid currentColor;border-radius:999px;font-size:13px;font-weight:800}
+.sec{margin-top:30px}
+.sec h2{font-family:var(--serif);font-size:22px;font-weight:600;margin-bottom:12px}
+.sec p{font-size:15px;color:var(--dim)}
+.comp{padding:11px 0;border-bottom:1px solid var(--line)}
+.comp .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.comp .name{font-size:14.5px;font-weight:600}
+.comp .val{font-family:var(--serif);font-size:18px}
+.comp .val small{color:var(--faint);font-size:13px}
+.comp .track{height:3px;background:var(--line);margin-top:8px;position:relative}
+.comp .fill{position:absolute;inset:0 auto 0 0;transition:width .6s var(--ease-out)}
+ul.plain{list-style:none}
+ul.plain li{padding:9px 0 9px 22px;position:relative;font-size:15px;color:var(--dim);border-bottom:1px solid var(--line)}
+ul.plain li::before{content:"";position:absolute;left:2px;top:19px;width:9px;height:2px}
+ul.good li::before{background:var(--emerald)}
+ul.bad li::before{background:var(--burgundy)}
+details{border-bottom:1px solid var(--line)}
+summary{padding:14px 2px;font-size:15px;font-weight:600;cursor:pointer;min-height:48px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .qn{font-family:var(--serif);font-style:italic;color:var(--champagne);margin-right:10px}
+details .ans{padding:0 2px 16px 34px;font-size:14.5px;color:var(--dim)}
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:34px}
+.actions button{
+  min-height:52px;border-radius:2px;font-size:14px;font-weight:800;padding:0 6px;
+  transition:transform .15s var(--ease-out),background .25s var(--ease-out),color .25s var(--ease-out);
+}
+.actions button:active{transform:scale(.96)}
+.actions .accept{background:var(--emerald);color:#fff}
+.actions .clarify{border:1px solid var(--amber);color:var(--amber)}
+.actions .reject{border:1px solid var(--burgundy);color:var(--burgundy)}
+.toast{
+  position:absolute;left:20px;right:20px;bottom:22px;z-index:5;
+  background:var(--ink);color:var(--paper);border-radius:4px;
+  padding:15px 18px;font-size:14.5px;line-height:1.45;
+  opacity:0;transform:translateY(12px);pointer-events:none;
+  transition:opacity .4s var(--ease-out),transform .4s var(--ease-out);
+  box-shadow:0 16px 40px rgba(28,25,19,.3);
+}
+.toast.show{opacity:1;transform:none}
+.spacer{flex:1}
+.foot{font-size:13px;color:var(--faint);text-align:center;padding-top:16px}
+.tabbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:6;
+  display:grid;grid-template-columns:repeat(5,1fr);
+  background:var(--tabbar-bg);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+  transition:transform .45s var(--ease-out),opacity .45s var(--ease-out);
+}
+.tabbar.hidden{transform:translateY(110%);opacity:0;pointer-events:none}
+.tabbar button{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  min-height:52px;padding:6px 2px;border-radius:10px;
+  font-size:11.5px;font-weight:700;color:var(--faint);
+  transition:color .25s var(--ease-out),transform .15s var(--ease-out);
+}
+.tabbar button:active{transform:scale(.94)}
+.tabbar button.on{color:var(--ink)}
+.tabbar button.on .tic{color:var(--champagne)}
+.tabbar .tic{font-family:var(--serif);font-size:19px;line-height:1;color:var(--faint);transition:color .25s var(--ease-out)}
+.theme-toggle{
+  position:absolute;top:24px;left:16px;z-index:7;
+  width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--line);color:var(--faint);
+  font-size:17px;line-height:1;opacity:.55;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .25s var(--ease-out),transform .15s var(--ease-out),color .25s var(--ease-out);
+}
+.theme-toggle:hover,.theme-toggle:focus-visible{opacity:1;color:var(--champagne)}
+.theme-toggle:active{transform:scale(.92)}
+.top{padding-left:48px}
+#detail .back{margin-left:48px}
+.hr-link{display:block;margin:14px auto 0;font-size:14px;font-weight:700;color:var(--dim);min-height:44px;padding:0 16px}
+.hr-link:active{transform:scale(.97)}
+input[type=text],input[type=tel]{
+  width:100%;min-height:58px;background:var(--field);border:1px solid var(--line);
+  border-radius:2px;color:var(--ink);font-family:var(--sans);font-size:17px;padding:0 18px;
+}
+input::placeholder{color:var(--faint)}
+.code-row{display:flex;gap:12px;justify-content:center}
+.code-row input{width:72px;height:84px;text-align:center;font-family:var(--serif);font-size:40px;padding:0}
+.code-err{color:var(--burgundy);font-size:14px;font-weight:700;text-align:center;min-height:22px}
+.shake{animation:shake .4s var(--ease-out)}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.qnav{display:grid;grid-template-columns:104px 1fr;gap:10px}
+.pulse{animation:pulse 1.6s var(--ease-out) infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 </style>
 </head>
 <body>
-<main id="form-view">
-  <header data-enter>
-    <div class="wordmark">HR-BOT</div>
-    <h1>Анкета кандидата</h1>
-    <p class="lead">Бот сверяет анкету с вакансией и присылает балл в этот чат. <strong>Сильное резюме из примеров бота набрало 100 из 100</strong> и прошло дальше.</p>
-    <div class="stats" id="stats">
-      <div class="stat"><div class="num" data-num="60">60</div><div class="cap">баллов дают навыки</div></div>
-      <div class="stat"><div class="num" data-num="30">30</div><div class="cap">баллов даёт опыт</div></div>
-      <div class="stat"><div class="num" data-num="100">100</div><div class="cap">максимум анкеты</div></div>
+
+<main class="phone" id="phone">
+  <button class="theme-toggle" id="theme-toggle" aria-label="Переключить тему" title="Тема">◐</button>
+
+  <section class="screen on" id="s-start">
+    <div class="top rise"><span class="wordmark">HR<em>·</em>Bot</span><span class="where">собеседование</span></div>
+    <div style="height:40px"></div>
+    <h1 class="display rise d1">Расскажите<br>о себе.</h1>
+    <div style="height:22px"></div>
+    <p class="lede rise d2">Десять открытых вопросов о вашем опыте. Нейросеть проанализирует ответы по матрице компетенций, а HR увидит заявку сразу после анализа.</p>
+    <div style="height:32px"></div>
+    <div class="facts rise d3">
+      <div class="fact"><div class="num" style="color:var(--champagne)">10</div><div class="cap">Мы зададим вам <b>10 полных вопросов</b> о вашем опыте. Отвечать нужно развёрнуто, своими словами, а не «да» или «нет».</div></div>
+      <div class="fact"><div class="num" style="color:var(--emerald)">5</div><div class="cap">Нейросеть оценит ответы по <b>матрице из пяти критериев</b> и покажет HR сильные стороны и недостатки заявки.</div></div>
+      <div class="fact"><div class="num" style="color:var(--sapphire)">3</div><div class="cap">На выбор <b>три вакансии</b>: Python-разработчик, аналитик данных и специалист поддержки.</div></div>
     </div>
-    <div class="collage" id="collage"></div>
-    <div class="collage-bar"><button class="pause-btn" id="pause" type="button">Пауза</button></div>
-  </header>
+    <div class="spacer"></div>
+    <div class="rise d4" style="display:grid;gap:10px">
+      <button class="btn" data-go="s-vac">Начать собеседование <span class="arr">→</span></button>
+      <button class="btn ghost" data-go="s-faq">Частые вопросы</button>
+    </div>
+    <p class="foot">Проект «Сириус.Лето» · партнёр СПбГЭУ</p>
+  </section>
 
-  <div class="window">
-    <section>
-      <h2>Вакансия</h2>
-      <div class="options" id="vacancies"></div>
-      <label for="name">Имя и фамилия</label>
-      <input type="text" id="name" placeholder="Анна Соколова" autocomplete="name">
-      <p class="field-error" id="name-error">Укажите имя и фамилию, так HR сможет к вам обращаться.</p>
-    </section>
+  <section class="screen" id="s-vac">
+    <div class="top"><span class="wordmark">HR<em>·</em>Bot</span><span class="where">шаг первый</span></div>
+    <div style="height:44px"></div>
+    <h1 class="display" style="font-size:42px">Куда вы<br>откликаетесь?</h1>
+    <div style="height:34px"></div>
+    <div style="border-top:1px solid var(--line)">
+      <button class="vac" onclick="startInterview('python_dev')">
+        <span class="row"><span class="no" style="color:var(--emerald)">01</span><span class="name">Python-разработчик</span><span class="arr">→</span></span>
+        <span class="skills">Python, SQL и Git в реальных проектах</span>
+        <span class="meta">опыт от двух лет</span>
+      </button>
+      <button class="vac" onclick="startInterview('analyst')">
+        <span class="row"><span class="no" style="color:var(--sapphire)">02</span><span class="name">Аналитик данных</span><span class="arr">→</span></span>
+        <span class="skills">SQL, Excel и Python, выводы для бизнеса</span>
+        <span class="meta">опыт от двух лет</span>
+      </button>
+      <button class="vac" onclick="startInterview('support')">
+        <span class="row"><span class="no" style="color:var(--burgundy)">03</span><span class="name">Специалист поддержки</span><span class="arr">→</span></span>
+        <span class="skills">коммуникация, Windows, решение обращений</span>
+        <span class="meta">опыт от одного года</span>
+      </button>
+    </div>
+    <div class="spacer"></div>
+    <p class="hint">Вопросы подберутся под выбранную вакансию: два из десяти будут именно про неё.</p>
+  </section>
 
-    <section>
-      <h2>Опыт и навыки</h2>
-      <label>Опыт работы</label>
-      <div class="stepper">
-        <button type="button" id="minus" aria-label="Уменьшить опыт">−</button>
-        <output id="exp-out">0 <span>лет</span></output>
-        <button type="button" id="plus" aria-label="Увеличить опыт">+</button>
-      </div>
-      <label>Навыки</label>
-      <div class="options" id="chips"></div>
-      <label for="skills-free">Другие навыки</label>
-      <input type="text" id="skills-free" placeholder="Через запятую: Figma, английский язык">
-    </section>
+  <section class="screen" id="s-name">
+    <div class="top"><span class="wordmark">HR<em>·</em>Bot</span><span class="where" id="name-vacancy">вакансия</span></div>
+    <div style="height:52px"></div>
+    <h1 class="display" style="font-size:44px">Как вас<br>зовут?</h1>
+    <div style="height:20px"></div>
+    <p class="lede">Имя увидит HR-специалист вместе с вашей заявкой.</p>
+    <div style="height:36px"></div>
+    <label class="hint" for="cand-name" style="display:block;margin-bottom:10px">Ваше имя</label>
+    <input type="text" id="cand-name" placeholder="Например, Анна Соколова" autocomplete="name">
+    <p class="code-err" id="name-err" style="text-align:left;margin-top:10px"></p>
+    <div class="spacer"></div>
+    <div class="qnav">
+      <button class="btn ghost" data-go="s-vac">Назад</button>
+      <button class="btn" onclick="submitName()">К вопросам <span class="arr">→</span></button>
+    </div>
+  </section>
 
-    <section>
-      <h2>Остальное</h2>
-      <label for="job">Последнее место работы</label>
-      <input type="text" id="job" placeholder="Компания и должность">
-      <label for="edu">Образование</label>
-      <input type="text" id="edu" placeholder="Учебное заведение, год окончания">
-      <label for="city">Город</label>
-      <input type="text" id="city" placeholder="Где вы находитесь">
-      <label for="about">О себе</label>
-      <textarea id="about" placeholder="Чем занимались и что умеете лучше всего"></textarea>
-    </section>
+  <section class="screen" id="s-q">
+    <div class="top"><span class="wordmark">HR<em>·</em>Bot</span><span class="where" id="q-vacancy">вакансия</span></div>
+    <div style="height:34px"></div>
+    <div class="progress">
+      <span class="count">вопрос <b id="q-num">1</b> из 10</span>
+      <span class="track"><span class="fill" id="q-fill" style="width:10%"></span></span>
+    </div>
+    <div style="height:36px"></div>
+    <p class="qtext" id="q-text"></p>
+    <div style="height:30px"></div>
+    <label class="hint" for="answer" style="display:block;margin-bottom:10px">Ваш ответ</label>
+    <textarea id="answer" placeholder="Расскажите своими словами, с примерами. Короткие ответы нейросеть оценивает ниже."></textarea>
+    <div style="height:14px"></div>
+    <p class="hint" id="q-hint">Отвечайте развёрнуто: что было, что вы сделали лично и чем всё закончилось.</p>
+    <div class="spacer"></div>
+    <div class="qnav">
+      <button class="btn ghost" id="q-back" onclick="prevQuestion()">Назад</button>
+      <button class="btn" id="q-next" onclick="nextQuestion()">Далее <span class="arr">→</span></button>
+    </div>
+  </section>
 
-    <button class="submit" id="submit">Отправить анкету</button>
-    <p class="note">Отправляя анкету, вы соглашаетесь на её обработку HR-отделом.</p>
-  </div>
-</main>
+  <section class="screen" id="s-analyzing">
+    <div class="top"><span class="wordmark">HR<em>·</em>Bot</span><span class="where">анализ</span></div>
+    <div style="height:90px"></div>
+    <h1 class="display pulse" style="font-size:44px">Нейросеть<br>анализирует…</h1>
+    <div style="height:22px"></div>
+    <p class="lede">Сверяем ответы с матрицей компетенций вакансии: оценки, сильные стороны и недостатки заявки.</p>
+  </section>
 
-<main id="done">
-  <div class="wordmark">HR-BOT · РЕЗУЛЬТАТ</div>
-  <div class="score-big"><span id="res-score">0</span><span class="score-max">из 100</span></div>
-  <div class="verdict" id="res-verdict"></div>
-  <div class="reasons" id="res-reasons"></div>
-  <div class="plan" id="res-plan" style="display:none"></div>
-  <p class="lead" id="res-note"></p>
-  <button class="submit" id="close-btn">Готово</button>
-  <div id="copybox2">
-    <label>Готовая форма</label>
-    <p class="lead" style="font-size:14px">Вы открыли анкету вне Telegram, поэтому пришлите эту форму боту в чат вручную.</p>
-    <pre id="copytext2"></pre>
-  </div>
+  <section class="screen" id="s-faq">
+    <div class="top"><span class="wordmark">HR<em>·</em>Bot</span><span class="where">частые вопросы</span></div>
+    <div style="height:36px"></div>
+    <h1 class="display" style="font-size:40px">Вопросы</h1>
+    <div style="height:24px"></div>
+    <div id="faq-list"></div>
+  </section>
+
+  <section class="screen" id="s-gate">
+    <div class="top"><span class="wordmark">HR<em>·</em>Bot</span><span class="where">панель HR</span></div>
+    <div style="height:64px"></div>
+    <h1 class="display" style="font-size:44px;text-align:center">Код<br>доступа</h1>
+    <div style="height:20px"></div>
+    <p class="lede" style="text-align:center;margin:0 auto">Заявки кандидатов видит только HR-специалист. Введите специальный код.</p>
+    <div style="height:40px"></div>
+    <div class="code-row" id="code-row">
+      <input type="tel" inputmode="numeric" maxlength="1" aria-label="Первая цифра кода">
+      <input type="tel" inputmode="numeric" maxlength="1" aria-label="Вторая цифра кода">
+      <input type="tel" inputmode="numeric" maxlength="1" aria-label="Третья цифра кода">
+    </div>
+    <div style="height:16px"></div>
+    <p class="code-err" id="code-err"></p>
+    <div class="spacer"></div>
+    <button class="btn" onclick="checkCode()">Войти в панель <span class="arr">→</span></button>
+    <button class="hr-link" data-go="s-start">Я кандидат</button>
+  </section>
+
+  <section class="screen" id="s-queue-empty">
+    <div class="top"><span class="wordmark">HR<em>·</em>Bot</span><span class="where">очередь</span></div>
+    <div style="height:72px"></div>
+    <h1 class="display" style="font-size:44px">Сначала<br>пройдите тест.</h1>
+    <div style="height:22px"></div>
+    <p class="lede">Вы ещё не проходили собеседование, поэтому заявки в очереди нет. Десять открытых вопросов, и вы в очереди к HR.</p>
+    <div class="spacer"></div>
+    <button class="btn" data-go="s-vac">Начать собеседование <span class="arr">→</span></button>
+  </section>
+
+  <section class="screen" id="s-queue">
+    <div class="top"><span class="wordmark">HR<em>·</em>Bot</span><span class="where">заявка отправлена</span></div>
+    <div style="height:52px"></div>
+    <h1 class="display" style="font-size:46px">Вы<br>в очереди.</h1>
+    <div style="height:20px"></div>
+    <p class="lede">Спасибо за ответы. Дальше всё происходит само, вам ничего делать не нужно.</p>
+    <div style="height:38px"></div>
+    <div class="steps">
+      <div class="step"><span class="no" style="color:var(--emerald)">01</span><div><div class="t">Ответы получены</div><div class="s">десять ответов сохранены в заявке</div></div></div>
+      <div class="step"><span class="no" style="color:var(--sapphire)">02</span><div><div class="t">Нейросеть проанализировала</div><div class="s">оценки по пяти компетенциям, сильные стороны и недостатки</div></div></div>
+      <div class="step wait"><span class="no" style="color:var(--champagne)">03</span><div><div class="t">HR посмотрит заявку</div><div class="s">если вас выберут, сообщение придёт сюда, в бот</div></div></div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn ghost" data-go="s-start">Моя заявка</button>
+  </section>
+
+  <section class="screen" id="s-hr">
+    <div class="top"><span class="wordmark">HR<em>·</em>Bot</span><button class="where" style="font-weight:700;min-height:44px" onclick="lockHR()">выйти и запереть</button></div>
+    <div style="height:32px"></div>
+    <h1 class="display" style="font-size:40px">Заявки</h1>
+    <div style="height:24px"></div>
+    <div class="stats" id="stats"></div>
+    <div class="filters" id="filters"></div>
+    <div id="applist"></div>
+    <p class="hint" style="padding:18px 0 4px">Нажмите на заявку, чтобы открыть полный разбор нейросети.</p>
+  </section>
+
+  <section class="screen" id="s-detail">
+    <div id="detail"></div>
+  </section>
+
+  <nav class="tabbar" id="tabbar" aria-label="Основная навигация">
+    <button data-tab="s-start" class="on"><span class="tic">§</span>Главная</button>
+    <button data-tab="s-vac"><span class="tic">№</span>Вакансии</button>
+    <button data-tab="s-faq"><span class="tic">?</span>Вопросы</button>
+    <button data-tab="s-queue"><span class="tic">◷</span>Очередь</button>
+    <button data-tab="s-hr"><span class="tic">✦</span>HR</button>
+  </nav>
+  <div class="toast" id="toast"></div>
 </main>
 
 <script>
-const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-if (tg) { tg.ready(); tg.expand(); }
-const $ = id => document.getElementById(id);
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const APPS = [
+ {
+  "id": 2,
+  "name": "Анна Соколова",
+  "demo": true,
+  "vacancy": "Python-разработчик",
+  "status": "требуется уточнение",
+  "overall": 82,
+  "scores": {
+   "Профессиональные навыки": 8,
+   "Релевантный опыт": 9,
+   "Самостоятельность и ответственность": 8,
+   "Коммуникация и командная работа": 8,
+   "Мотивация и развитие": 7
+  },
+  "summary": "Кандидат с 3-летним коммерческим опытом Python-разработки в логистике, уверенно владеет FastAPI, SQL и Git. Показала способность решать сложные технические задачи (оптимизация производительности) и работать самостоятельно. Отвечает требованиям вакансии по опыту и стеку, готова к гибридному формату.",
+  "strengths": [
+   "Конкретный опыт оптимизации производительности (N+1, индексы, кэш) с измеримым результатом (4с -> 300мс).",
+   "Уверенное владение обязательным стеком (Python, SQL, Git) и желательными навыками (FastAPI, Docker, pytest).",
+   "Проявленная самостоятельность: закрытие интеграции с плохой документацией за 2 недели.",
+   "Опыт менторства и наставничества (внутренний кружок для стажёров)."
+  ],
+  "shortcomings": [
+   "Ответы на вопросы о мотивации и развитии (вопросы 7 и 9) достаточно общие и не раскрывают глубины понимания конкретной роли или конкретных планов обучения.",
+   "Не упомянут опыт работы с CI/CD пайплайнами, что важно для понимания, как код попадает в прод (упомянут только Docker для деплоя).",
+   "Опыт работы в команде описан через один конфликт, нет примеров регулярного взаимодействия или кросс-функциональной коммуникации."
+  ],
+  "verdict": "Кандидат технически сильна и соответствует требованиям, но ответы на вопросы о мотивации и процессе разработки (CI/CD) требуют уточнения на живом интервью для оценки глубины погружения в процессы.",
+  "answers": [
+   {
+    "q": "Расскажите о вашем последнем месте работы: чем занималась компания, какая у вас была роль и за что вы отвечали лично?",
+    "a": "Три года работала Python-разработчиком в логистической компании, делала внутренний сервис учёта перевозок. Отвечала за API на FastAPI и за миграции базы, в команде было четверо."
+   },
+   {
+    "q": "Расскажите о самой сложной задаче в вашей работе: в чём была сложность и как вы её решили?",
+    "a": "Самая сложная задача — сервис падал под нагрузкой в конце месяца. Нашла N+1 запросы, добавила индексы и кэш, время ответа упало с 4 секунд до 300 миллисекунд."
+   },
+   {
+    "q": "Каким своим рабочим достижением вы гордитесь больше всего? Что именно вы сделали и какой получился результат?",
+    "a": "Горжусь тем, что одна закрыла интеграцию с внешним перевозчиком за две недели, хотя документация у них была почти никакая. Пришлось писать тесты на живые ответы."
+   },
+   {
+    "q": "Какие навыки из Python, SQL и Git вы применяли на практике и в каких задачах каждый из них реально понадобился?",
+    "a": "Python использую каждый день: FastAPI, SQLAlchemy, pytest. SQL пишу сама, включая оконные функции. Git — ветки, ревью, rebase без конфликтов обычно."
+   },
+   {
+    "q": "Какими инструментами и технологиями вы пользуетесь в работе каждый день — фреймворки, базы данных, Docker, тесты — и для чего именно?",
+    "a": "Docker использую для локальной разработки и деплоя, писала Dockerfile и compose. Linux знаю на уровне логов, systemd и базовых команд."
+   },
+   {
+    "q": "Расскажите, как вы работаете в команде. Был ли случай разногласий с коллегами или руководителем — и как вы из него вышли?",
+    "a": "Был конфликт с аналитиком из-за сроков отчёта. Сели, разбили задачу на части, первую отдали за день, остальное по плану. С тех пор всегда проговариваю ожидания заранее."
+   },
+   {
+    "q": "Почему вы откликнулись именно на эту вакансию? Что вы знаете о работе, которая вас ждёт, и чем она вам интересна?",
+    "a": "Хочу к вам, потому что у вас продукт для крупных компаний и есть куда расти в архитектуру. Мне интересны системы, которыми пользуются каждый день."
+   },
+   {
+    "q": "Какой формат и график работы вам подходит — офис, удалённо или гибрид — и почему именно такой?",
+    "a": "Готова к гибриду, офис два-три раза в неделю. График 5/2 устраивает, иногда могу задержаться под релиз."
+   },
+   {
+    "q": "Как вы планируете развиваться в профессии в ближайшие год-два? Чему хотите научиться и что для этого уже делаете?",
+    "a": "Планирую углубиться в распределённые системы и менторить младших разработчиков. Через год хочу вести небольшую фичу целиком."
+   },
+   {
+    "q": "Что ещё важно знать о вас HR-специалисту, о чём мы не спросили и что поможет принять решение?",
+    "a": "Люблю писать понятный код и документацию, чтобы следующий человек не гадал. Ещё веду внутренний кружок по Python для стажёров."
+   }
+  ],
+  "date": "2026-12-16"
+ },
+ {
+  "id": 3,
+  "name": "Дмитрий Орлов",
+  "demo": true,
+  "vacancy": "Аналитик данных",
+  "status": "требуется уточнение",
+  "overall": 62,
+  "scores": {
+   "Аналитические навыки": 6,
+   "Релевантный опыт": 7,
+   "Внимание к деталям и точность": 8,
+   "Коммуникация выводов": 5,
+   "Мотивация и развитие": 6
+  },
+  "summary": "Кандидат с 2-летним опытом аналитика в ритейле, уверенно владеющий SQL, Excel и базовым Python (pandas). Сильная сторона — внимательность к данным и умение находить ошибки в логике, но ответы на вопросы о коммуникации и сложных инструментах (DAX, статистика) выглядят поверхностно.",
+  "strengths": [
+   "Конкретный пример решения проблемы с расхождением данных (нашел дубли и логику возвратов).",
+   "Уверенное владение SQL (джойны, подзапросы) и практический опыт автоматизации отчётов в Excel.",
+   "Высокая внимательность к деталям: кандидат прямо указывает на привычку проверять итоги двумя способами."
+  ],
+  "shortcomings": [
+   "Ответы на вопросы о коммуникации выводов и мотивации слишком общие и краткие, не демонстрируют навыков объяснения сложных тем простым языком.",
+   "Слабое владение желательными навыками: DAX описан как 'тяжёлый', статистика и A/B тесты — на базовом уровне или отсутствуют.",
+   "Нет конкретных примеров того, как именно его аналитика повлияла на бизнес-решения руководства (кроме экономии времени)."
+  ],
+  "verdict": "Кандидат соответствует базовым требованиям по опыту и SQL, но ответы слишком сжаты, чтобы оценить его коммуникативные навыки и глубину аналитического мышления, поэтому нужны уточняющие вопросы на живом собеседовании.",
+  "answers": [
+   {
+    "q": "Расскажите о вашем последнем месте работы: чем занималась компания, какая у вас была роль и за что вы отвечали лично?",
+    "a": "Два года аналитиком в розничной сети, считал продажи по магазинам и готовил отчёты для руководства. Отвечал за еженедельный дашборд."
+   },
+   {
+    "q": "Расскажите о самой сложной задаче в вашей работе: в чём была сложность и как вы её решили?",
+    "a": "Сложная задача — цифры в двух системах не сходились на 8 процентов. Нашёл дубли в выгрузке и разную логику учёта возвратов, после исправления расхождение стало меньше процента."
+   },
+   {
+    "q": "Каким своим рабочим достижением вы гордитесь больше всего? Что именно вы сделали и какой получился результат?",
+    "a": "Сделал автоматический отчёт вместо ручного в Excel, экономия примерно шесть часов в неделю у отдела."
+   },
+   {
+    "q": "Расскажите, как вы работаете с данными: какие задачи решали с помощью SQL, Excel и Python и какие выводы из них делали для бизнеса?",
+    "a": "SQL пишу уверенно, джойны и подзапросы. Excel — сводные таблицы и формулы. Python использую для обработки выгрузок, в основном pandas."
+   },
+   {
+    "q": "Какими инструментами анализа и визуализации вы владеете — Power BI, pandas, статистика — и что с их помощью уже делали?",
+    "a": "Power BI собирал дашборды, но сложные меры на DAX пока даются тяжело. Статистику знаю на базовом уровне, A/B тесты сам не проводил."
+   },
+   {
+    "q": "Расскажите, как вы работаете в команде. Был ли случай разногласий с коллегами или руководителем — и как вы из него вышли?",
+    "a": "С коллегами обычно договариваюсь спокойно. Один раз спорили о метрике, решили показать оба варианта руководству и выбрать по данным."
+   },
+   {
+    "q": "Почему вы откликнулись именно на эту вакансию? Что вы знаете о работе, которая вас ждёт, и чем она вам интересна?",
+    "a": "Ваша вакансия интересна, потому что хочется работать с HR-данными и видеть результат в продукте, а не только в отчётах."
+   },
+   {
+    "q": "Какой формат и график работы вам подходит — офис, удалённо или гибрид — и почему именно такой?",
+    "a": "Удалёнка или гибрид подходят, график 5/2 нормальный."
+   },
+   {
+    "q": "Как вы планируете развиваться в профессии в ближайшие год-два? Чему хотите научиться и что для этого уже делаете?",
+    "a": "Хочу освоить A/B тесты и продвинутый DAX, чтобы делать выводы, а не только отчёты."
+   },
+   {
+    "q": "Что ещё важно знать о вас HR-специалисту, о чём мы не спросили и что поможет принять решение?",
+    "a": "Внимателен к цифрам, всегда проверяю итоги двумя способами."
+   }
+  ],
+  "date": "2026-12-16"
+ },
+ {
+  "id": 4,
+  "name": "Игорь Лебедев",
+  "demo": true,
+  "vacancy": "Специалист поддержки",
+  "status": "отклонена",
+  "overall": 25,
+  "scores": {
+   "Коммуникация и клиентоориентированность": 3,
+   "Технические навыки": 2,
+   "Стрессоустойчивость и ответственность": 3,
+   "Самостоятельность": 2,
+   "Мотивация и развитие": 1
+  },
+  "summary": "Кандидат с минимальным опытом (около года) в поддержке провайдера, но ответы крайне поверхностны и уклончивы. Навыки ограничены базовыми действиями (перезагрузка роутера), мотивация отсутствует, что делает его неподходящим для роли, требующей самостоятельности и клиентоориентированности.",
+  "strengths": [
+   "Есть формальный опыт работы в поддержке интернет-провайдера около года",
+   "Знаком с базовыми действиями в Windows"
+  ],
+  "shortcomings": [
+   "Ответы на вопросы о сложных ситуациях и достижениях отсутствуют или сводятся к общим фразам без конкретики",
+   "Технические навыки крайне слабые: умение ограничивается перезагрузкой оборудования, нет знаний по сетям или диагностике",
+   "Полное отсутствие мотивации и карьерных планов, выбор вакансии обусловлен только графиком",
+   "Не подтвердил наличие желательных навыков (Linux, английский), указав на их слабость или отсутствие"
+  ],
+  "verdict": "Кандидат демонстрирует низкий уровень технических компетенций, отсутствие мотивации и неспособность привести конкретные примеры работы, что не соответствует требованиям вакансии.",
+  "answers": [
+   {
+    "q": "Расскажите о вашем последнем месте работы: чем занималась компания, какая у вас была роль и за что вы отвечали лично?",
+    "a": "Работал в поддержке интернет-провайдера около года, отвечал на звонки и чаты."
+   },
+   {
+    "q": "Расскажите о самой сложной задаче в вашей работе: в чём была сложность и как вы её решили?",
+    "a": "Сложные обращения были, когда у клиента ничего не работало, а он злился. Старался спокойно разобраться."
+   },
+   {
+    "q": "Каким своим рабочим достижением вы гордитесь больше всего? Что именно вы сделали и какой получился результат?",
+    "a": "Достижений особых не вспомню, просто работал."
+   },
+   {
+    "q": "Расскажите о самом сложном обращении пользователя, с которым вы сталкивались: что случилось и как вы помогли?",
+    "a": "С людьми общаться умею, вроде не конфликтный."
+   },
+   {
+    "q": "С какими системами и программами вы работаете уверенно — Windows, сети, удалённый доступ? Какие проблемы умеете решать сами, без передачи дальше?",
+    "a": "Windows знаю, сети — ну, роутер перезагрузить, кабель проверить. Английский слабый."
+   },
+   {
+    "q": "Расскажите, как вы работаете в команде. Был ли случай разногласий с коллегами или руководителем — и как вы из него вышли?",
+    "a": "В команде нормально, конфликтов не было."
+   },
+   {
+    "q": "Почему вы откликнулись именно на эту вакансию? Что вы знаете о работе, которая вас ждёт, и чем она вам интересна?",
+    "a": "Нужна работа, ваша вакансия подошла по графику."
+   },
+   {
+    "q": "Какой формат и график работы вам подходит — офис, удалённо или гибрид — и почему именно такой?",
+    "a": "График любой, могу и в выходные."
+   },
+   {
+    "q": "Как вы планируете развиваться в профессии в ближайшие год-два? Чему хотите научиться и что для этого уже делаете?",
+    "a": "Планов особых нет, посмотрю по ходу."
+   },
+   {
+    "q": "Что ещё важно знать о вас HR-специалисту, о чём мы не спросили и что поможет принять решение?",
+    "a": "Больше добавить нечего."
+   }
+  ],
+  "date": "2026-12-16"
+ },
+ {
+  "id": 1,
+  "name": "Бурмалда",
+  "demo": false,
+  "vacancy": "Python-разработчик",
+  "status": "отклонена",
+  "overall": 0,
+  "scores": {
+   "Профессиональные навыки": 0,
+   "Релевантный опыт": 0,
+   "Самостоятельность и ответственность": 0,
+   "Коммуникация и командная работа": 0,
+   "Мотивация и развитие": 0
+  },
+  "summary": "Кандидат предоставил бессвязные, абсурдные и повторяющиеся ответы, не содержащие никакой информации о его опыте, навыках или мотивации. Ответы свидетельствуют о полном отсутствии интереса к вакансии или попытке обмана системы. Кандидат категорически не подходит на позицию Python-разработчика.",
+  "strengths": [],
+  "shortcomings": [
+   "Полное отсутствие ответов на вопросы о профессиональном опыте и навыках (Python, SQL, Git).",
+   "Бессвязность и абсурдность текста, делающая оценку компетенций невозможной.",
+   "Явное отсутствие мотивации и понимания требований вакансии."
+  ],
+  "verdict": "Ответы кандидата не содержат никакой полезной информации, являются бессвязными и демонстрируют полное несоответствие требованиям вакансии.",
+  "answers": [
+   {
+    "q": "Расскажите о вашем последнем месте работы: чем занималась компания, какая у вас была роль и за что вы отвечали лично?",
+    "a": "я был там человеком я жил и жил  и жил и жил и жил и жили жил  и жил и жил и жил и жили жил  и жил и жил и жил и жили жил  и жил и жил и жил и жил"
+   },
+   {
+    "q": "Расскажите о самой сложной задаче в вашей работе: в чём была сложность и как вы её решили?",
+    "a": "Хз,  наверно делать 67 на работе 3 часа подряд за 67 тысяч тайваньских долларов Хз,  наверно делать 67 на работе 3 часа подряд за 67 тысяч тайваньских долларов Хз,  наверно делать 67 на работе 3 часа подряд за 67 тысяч тайваньских долларов"
+   },
+   {
+    "q": "Каким своим рабочим достижением вы гордитесь больше всего? Что именно вы сделали и какой получился результат?",
+    "a": "не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да"
+   },
+   {
+    "q": "Какие навыки из Python, SQL и Git вы применяли на практике и в каких задачах каждый из них реально понадобился?",
+    "a": "не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но дао"
+   },
+   {
+    "q": "Какими инструментами и технологиями вы пользуетесь в работе каждый день — фреймворки, базы данных, Docker, тесты — и для чего именно?",
+    "a": "не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но даалла око"
+   },
+   {
+    "q": "Расскажите, как вы работаете в команде. Был ли случай разногласий с коллегами или руководителем — и как вы из него вышли?",
+    "a": "не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но далада"
+   },
+   {
+    "q": "Почему вы откликнулись именно на эту вакансию? Что вы знаете о работе, которая вас ждёт, и чем она вам интересна?",
+    "a": "не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но далалалалаолала"
+   },
+   {
+    "q": "Какой формат и график работы вам подходит — офис, удалённо или гибрид — и почему именно такой?",
+    "a": "не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но даподала"
+   },
+   {
+    "q": "Как вы планируете развиваться в профессии в ближайшие год-два? Чему хотите научиться и что для этого уже делаете?",
+    "a": "не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но дашалаш"
+   },
+   {
+    "q": "Что ещё важно знать о вас HR-специалисту, о чём мы не спросили и что поможет принять решение?",
+    "a": "не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но да не знаю но дашалаш"
+   }
+  ],
+  "date": "2026-12-16"
+ }
+];
+const STATUS_COLOR = {
+  "принята":"var(--emerald)",
+  "требуется уточнение":"var(--amber)",
+  "недостаточно данных":"var(--slate)",
+  "отклонена":"var(--burgundy)"
+};
+const STATUS_SHORT={"принята":"принята","требуется уточнение":"уточнение","недостаточно данных":"недостаточно","отклонена":"отклонена"};
+const FILTERS = ["все","принята","требуется уточнение","недостаточно данных","отклонена"];
+let filter = "все";
+let currentId = APPS[0].id;
 
-/* counter-rolls: each figure rolls one full turn and rests on its real digits */
-document.querySelectorAll(".stat .num").forEach((el, fi)=>{
-  const target = el.dataset.num;
-  if (reduceMotion || !el.animate) { el.textContent = target; return; }
-  el.textContent = "";
-  [...target].forEach((digit, di)=>{
-    const col = document.createElement("span"); col.className = "col";
-    const strip = document.createElement("span"); strip.className = "strip";
-    const seq = [];
-    for (let k = 0; k <= 10; k++) seq.push(String((Number(digit) + k) % 10));
-    strip.innerHTML = seq.map(d=>`<span>${d}</span>`).join("");
-    col.appendChild(strip); el.appendChild(col);
-    strip.style.transform = "translateY(0)";
-    const delay = fi * 90 + (target.length - 1 - di) * 70;
-    strip.animate(
-      [{ transform: "translateY(0)" }, { transform: `translateY(${-34 * 10}px)` }],
-      { duration: 750 + di * 120, delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
-    );
+const screens=document.querySelectorAll('.screen');
+const tabs=document.querySelectorAll('.tabbar button');
+let hrUnlocked=false, pendingScreen='s-hr';
+function go(id){
+  if((id==='s-hr'||id==='s-detail') && !hrUnlocked){ pendingScreen=id; id='s-gate'; }
+  if(id==='s-queue' && !interview.completed) id='s-queue-empty';
+  screens.forEach(s=>s.classList.toggle('on',s.id===id));
+  const tabFor={'s-queue-empty':'s-queue','s-detail':'s-hr','s-gate':'s-hr','s-name':'s-vac','s-q':'s-vac','s-analyzing':'s-queue'}[id]||id;
+  tabs.forEach(t=>t.classList.toggle('on',t.dataset.tab===tabFor));
+  document.getElementById('tabbar').classList.toggle('hidden',
+    ['s-name','s-q','s-analyzing','s-gate','s-detail'].includes(id));
+  const scr=document.getElementById(id); if(scr) scr.scrollTop=0;
+}
+document.querySelectorAll('[data-go]').forEach(el=>{
+  el.addEventListener('click',()=>{
+    if(el.dataset.go==='s-detail') renderDetail(currentId);
+    go(el.dataset.go);
   });
 });
+tabs.forEach(t=>t.addEventListener('click',()=>go(t.dataset.tab)));
 
-/* triptych collage: three pieces, the set changes every 2.8 s */
-const SETS = [
-  [["ВАКАНСИЯ", "<b>Python-разработчик</b><br>3 обязательных навыка"],
-   ["РЕЗУЛЬТАТ", "<b>100 из 100</b><br>проходит дальше"],
-   ["ОНБОРДИНГ", "<b>День 1</b><br>доступы и знакомство"]],
-  [["ВАКАНСИЯ", "<b>Аналитик данных</b><br>SQL, Excel, Python"],
-   ["РЕЗУЛЬТАТ", "<b>72 из 100</b><br>проверка HR вручную"],
-   ["ОНБОРДИНГ", "<b>Неделя 1</b><br>первая задача с наставником"]],
-  [["ВАКАНСИЯ", "<b>Специалист поддержки</b><br>минимум 1 год опыта"],
-   ["РЕЗУЛЬТАТ", "<b>75 из 100</b><br>отказ: опыт ниже минимума"],
-   ["ОНБОРДИНГ", "<b>Неделя 2</b><br>первая обратная связь"]],
-];
-let setIdx = 0, paused = reduceMotion, collageTimer = null;
-function renderSet(){
-  $("collage").innerHTML = SETS[setIdx].map(([k,v])=>`<div class="piece"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
-}
-function cycleSet(){
-  const pieces = $("collage").children;
-  [...pieces].forEach(p=>p.classList.add("out"));
-  setTimeout(()=>{ setIdx = (setIdx + 1) % SETS.length; renderSet(); }, 300);
-}
-renderSet();
-if (!paused) collageTimer = setInterval(cycleSet, 2800);
-$("pause").onclick = ()=>{
-  paused = !paused;
-  $("pause").textContent = paused ? "Продолжить" : "Пауза";
-  if (paused) { clearInterval(collageTimer); collageTimer = null; }
-  else if (!collageTimer) collageTimer = setInterval(cycleSet, 2800);
-};
-if (reduceMotion) $("pause").textContent = "Продолжить";
+function scoreColor(v){ if(v==null) return 'var(--slate)'; return v>=70 ? "var(--emerald)" : v>=45 ? "var(--champagne)" : "var(--burgundy)"; }
+function esc(s){ return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function short(s,n){ s=String(s||''); return s.length>n ? s.slice(0,n-1).trimEnd()+'…' : s; }
 
-const CHECK = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-const VACANCIES = {
-  python_dev: {title:"Python-разработчик", skills:[["Python",1],["SQL",1],["Git",1],["Docker",0],["FastAPI",0],["Linux",0],["Pytest",0]]},
-  analyst:    {title:"Аналитик данных", skills:[["SQL",1],["Excel",1],["Python",1],["Power BI",0],["Pandas",0],["Статистика",0]]},
-  support:    {title:"Специалист поддержки", skills:[["Коммуникация",1],["Windows",1],["Linux",0],["Английский",0]]},
-};
-let vacancy = "python_dev", exp = 0;
-const chosen = new Set();
-function renderVacancies(){
-  $("vacancies").innerHTML = "";
-  Object.entries(VACANCIES).forEach(([id,v])=>{
-    const b = document.createElement("button");
-    b.type="button"; b.className = "option" + (id===vacancy ? " sel":"");
-    b.setAttribute("aria-pressed", id===vacancy);
-    b.innerHTML = `<span class="t">${v.title}</span><span class="mark2">${CHECK}</span>`;
-    b.onclick = ()=>{ vacancy=id; chosen.clear(); renderVacancies(); renderChips(); };
-    $("vacancies").appendChild(b);
-  });
+function renderStats(){
+  const total=APPS.length;
+  const acc=APPS.filter(a=>a.status==='принята').length;
+  const cla=APPS.filter(a=>a.status==='требуется уточнение').length;
+  const rej=APPS.filter(a=>a.status==='отклонена').length;
+  document.getElementById('stats').innerHTML =
+    `<div><div class="num">${total}</div><div class="cap">всего заявок</div></div>
+     <div><div class="num" style="color:var(--emerald)">${acc}</div><div class="cap">принято</div></div>
+     <div><div class="num" style="color:var(--amber)">${cla}</div><div class="cap">нужно уточнение</div></div>
+     <div><div class="num" style="color:var(--burgundy)">${rej}</div><div class="cap">отклонено</div></div>`;
 }
-function renderChips(){
-  $("chips").innerHTML = "";
-  VACANCIES[vacancy].skills.forEach(([s,req])=>{
-    const c = document.createElement("button");
-    c.type="button"; c.className = "option box" + (chosen.has(s) ? " sel":"");
-    c.setAttribute("aria-pressed", chosen.has(s));
-    c.innerHTML = `<span class="t">${s}</span>` + (req ? `<span class="req">обязательный</span>` : "") + `<span class="mark2">${CHECK}</span>`;
-    c.onclick = ()=>{ chosen.has(s) ? chosen.delete(s) : chosen.add(s); renderChips(); };
-    $("chips").appendChild(c);
-  });
+function renderFilters(){
+  document.getElementById('filters').innerHTML = FILTERS.map(f=>{
+    const cnt = f==='все' ? APPS.length : APPS.filter(a=>a.status===f).length;
+    const label = f==='все' ? 'Все' : f[0].toUpperCase()+f.slice(1);
+    return `<button class="${filter===f?'on':''}" onclick="setFilter('${f}')">${label} <span class="cnt">${cnt}</span></button>`;
+  }).join('');
 }
-function word(n){ return n===1 ? "год" : (n>=2 && n<=4 ? "года" : "лет"); }
-function renderExp(){ $("exp-out").innerHTML = `${exp} <span>${word(exp)}</span>`; }
-$("minus").onclick = ()=>{ exp = Math.max(0, exp-1); renderExp(); };
-$("plus").onclick  = ()=>{ exp = Math.min(40, exp+1); renderExp(); };
-$("name").addEventListener("input", ()=>{ $("name").classList.remove("err"); $("name-error").classList.remove("show"); });
-function collect(){
-  const skills = [...chosen];
-  const free = $("skills-free").value.trim();
-  if (free) skills.push(...free.split(",").map(s=>s.trim()).filter(Boolean));
-  return {
-    name: $("name").value.trim(), vacancy_id: vacancy, experience: exp,
-    skills: skills.join(", "), last_job: $("job").value.trim(),
-    education: $("edu").value.trim(), city: $("city").value.trim(), about: $("about").value.trim()
-  };
+function setFilter(f){ filter=f; renderFilters(); renderList(); }
+function renderList(){
+  const list = APPS.filter(a=>filter==='все'||a.status===filter);
+  const el=document.getElementById('applist');
+  if(!list.length){ el.innerHTML='<p class="empty">В этом списке пока пусто.</p>'; return; }
+  el.innerHTML=list.map(a=>`
+    <button class="app" onclick="openDetail(${a.id})">
+      <span class="head">
+        <span class="score" style="color:${scoreColor(a.overall)}">${a.overall??'—'}</span>
+        <span class="who"><span class="n">${esc(a.name)}</span><span class="v">${esc(a.vacancy)}</span></span>
+        <span class="status" style="color:${STATUS_COLOR[a.status]}">${esc(STATUS_SHORT[a.status])}</span>
+        <span class="arr">→</span>
+      </span>
+      <span class="sum">${esc(short(a.summary,150))}</span>
+      <span class="flaw"><span>Недостатки:</span> ${esc(short((a.shortcomings||[]).join('; '),150))}</span>
+    </button>`).join('');
+}
+function openDetail(id){ currentId=id; renderDetail(id); go('s-detail'); }
+
+function renderDetail(id){
+  const a=APPS.find(x=>x.id===id); if(!a) return;
+  const comps=Object.keys(a.scores||{}).length?Object.entries(a.scores).map(([name,v])=>`
+    <div class="comp">
+      <div class="row"><span class="name">${esc(name)}</span><span class="val" style="color:${scoreColor(v*10)}">${v}<small> / 10</small></span></div>
+      <div class="track"><div class="fill" style="width:${v*10}%;background:${scoreColor(v*10)}"></div></div>
+    </div>`).join(''):'<p>Анализ нейросети ещё не выполнен.</p>';
+  const strengths=(a.strengths||[]).length
+    ? `<ul class="plain good">${a.strengths.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`
+    : '<p>Нейросеть не нашла сильных сторон.</p>';
+  const flaws=`<ul class="plain bad">${(a.shortcomings||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
+  const qa=(a.answers||[]).map((p,i)=>`
+    <details><summary><span class="qn">${String(i+1).padStart(2,'0')}</span>${esc(short(p.q,90))}</summary>
+    <div class="ans">${esc(p.a)}</div></details>`).join('');
+  document.getElementById('detail').innerHTML=`
+    <button class="back" onclick="go('s-hr')">← Все заявки</button>
+    <div style="height:10px"></div>
+    <h1 class="display" style="font-size:38px">${esc(a.name)}</h1>
+    <p class="hint" style="margin-top:8px">${esc(a.vacancy)} · заявка №${a.id}</p>
+    <div style="height:26px"></div>
+    <div class="detail-head">
+      <div class="detail-score" style="color:${scoreColor(a.overall)}">${a.overall??'—'}<small> / 100</small></div>
+      <span class="pill" style="color:${STATUS_COLOR[a.status]}">${esc(a.status)}</span>
+    </div>
+    <p class="hint" style="margin-top:10px">Общий балл нейросети по матрице компетенций</p>
+    <div class="sec"><h2>Матрица компетенций</h2>${comps}</div>
+    <div class="sec"><h2>Выжимка нейросети</h2><p>${esc(a.summary)}</p></div>
+    <div class="sec"><h2>Сильные стороны</h2>${strengths}</div>
+    <div class="sec"><h2>Недостатки заявки</h2>${flaws}</div>
+    <div class="sec"><h2>Вердикт нейросети</h2><p>${esc(a.verdict)}</p></div>
+    <div class="sec"><h2>Вопросы и ответы</h2>${qa}</div>
+    <div class="actions">
+      <button class="accept" onclick="decide(${a.id},'принята')">Принять</button>
+      <button class="clarify" onclick="decide(${a.id},'требуется уточнение')">Уточнение</button>
+      <button class="reject" onclick="decide(${a.id},'отклонена')">Отклонить</button>
+    </div>
+    <p class="hint" style="margin-top:14px">Решение принимает HR. При принятии кандидату в бот уйдёт сообщение и план онбординга.</p>`;
+}
+let toastTimer;
+function decide(id,status){
+  const a=APPS.find(x=>x.id===id); a.status=status;
+  renderStats(); renderFilters(); renderList(); renderDetail(id);
+  const t=document.getElementById('toast');
+  t.textContent = status==='принята'
+    ? `Заявка «${a.name}» принята. Кандидату в бот уйдёт сообщение и план онбординга.`
+    : `Статус заявки «${a.name}» изменён: ${status}.`;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3400);
 }
 
-/* --- точная копия hr_bot/scoring.py + form.py + onboarding.py --- */
-const META = {
-  python_dev: {title:"Python-разработчик", req:["python","sql","git"], nice:["docker","fastapi","linux","pytest"], min:2, pass:70, review:50},
-  analyst:    {title:"Аналитик данных", req:["sql","excel","python"], nice:["power bi","pandas","статистика"], min:2, pass:70, review:50},
-  support:    {title:"Специалист поддержки", req:["коммуникация","windows"], nice:["linux","английский"], min:1, pass:70, review:50},
-};
-const SYNONYMS = {"питон":"python","пайтон":"python","базы данных":"sql","баз данных":"sql","бд":"sql","mysql":"sql","postgresql":"sql","postgres":"sql","гит":"git","гитхаб":"git","github":"git","докер":"docker","линукс":"linux","эксель":"excel","английский язык":"английский"};
-function pyRound(x){ const f = Math.floor(x), d = x - f; if (d > 0.5) return f + 1; if (d < 0.5) return f; return (f % 2 === 0) ? f : f + 1; }
-const KB_ROWS = ["йцукенгшщзхъ","фывапролджэ","ячсмитьбю","qwertyuiop","asdfghjkl","zxcvbnm"];
-function wordGibberish(w){
-  if (w.length < 4) return false;
-  if (new Set(w).size === 1) return true;
-  for (const row of KB_ROWS){ if (row.includes(w) || [...row].reverse().join("").includes(w)) return true; }
-  const letters = [...w].filter(c => /\p{L}/u.test(c));
-  if (!letters.length) return false;
-  const cyrillic = letters.some(c => (c >= "а" && c <= "я") || c === "ё");
-  const vowels = new Set(cyrillic ? [..."аеёиоуыэюя"] : [..."aeiouy"]);
-  if (!letters.some(c => vowels.has(c))) return true;
-  const runs = [];
-  let run = 0;
-  for (const c of letters){
-    if (vowels.has(c)){ if (run) runs.push(run); run = 0; } else run++;
+const QUESTIONS = {"python_dev": ["Расскажите о вашем последнем месте работы: чем занималась компания, какая у вас была роль и за что вы отвечали лично?", "Расскажите о самой сложной задаче в вашей работе: в чём была сложность и как вы её решили?", "Каким своим рабочим достижением вы гордитесь больше всего? Что именно вы сделали и какой получился результат?", "Какие навыки из Python, SQL и Git вы применяли на практике и в каких задачах каждый из них реально понадобился?", "Какими инструментами и технологиями вы пользуетесь в работе каждый день — фреймворки, базы данных, Docker, тесты — и для чего именно?", "Расскажите, как вы работаете в команде. Был ли случай разногласий с коллегами или руководителем — и как вы из него вышли?", "Почему вы откликнулись именно на эту вакансию? Что вы знаете о работе, которая вас ждёт, и чем она вам интересна?", "Какой формат и график работы вам подходит — офис, удалённо или гибрид — и почему именно такой?", "Как вы планируете развиваться в профессии в ближайшие год-два? Чему хотите научиться и что для этого уже делаете?", "Что ещё важно знать о вас HR-специалисту, о чём мы не спросили и что поможет принять решение?"], "analyst": ["Расскажите о вашем последнем месте работы: чем занималась компания, какая у вас была роль и за что вы отвечали лично?", "Расскажите о самой сложной задаче в вашей работе: в чём была сложность и как вы её решили?", "Каким своим рабочим достижением вы гордитесь больше всего? Что именно вы сделали и какой получился результат?", "Расскажите, как вы работаете с данными: какие задачи решали с помощью SQL, Excel и Python и какие выводы из них делали для бизнеса?", "Какими инструментами анализа и визуализации вы владеете — Power BI, pandas, статистика — и что с их помощью уже делали?", "Расскажите, как вы работаете в команде. Был ли случай разногласий с коллегами или руководителем — и как вы из него вышли?", "Почему вы откликнулись именно на эту вакансию? Что вы знаете о работе, которая вас ждёт, и чем она вам интересна?", "Какой формат и график работы вам подходит — офис, удалённо или гибрид — и почему именно такой?", "Как вы планируете развиваться в профессии в ближайшие год-два? Чему хотите научиться и что для этого уже делаете?", "Что ещё важно знать о вас HR-специалисту, о чём мы не спросили и что поможет принять решение?"], "support": ["Расскажите о вашем последнем месте работы: чем занималась компания, какая у вас была роль и за что вы отвечали лично?", "Расскажите о самой сложной задаче в вашей работе: в чём была сложность и как вы её решили?", "Каким своим рабочим достижением вы гордитесь больше всего? Что именно вы сделали и какой получился результат?", "Расскажите о самом сложном обращении пользователя, с которым вы сталкивались: что случилось и как вы помогли?", "С какими системами и программами вы работаете уверенно — Windows, сети, удалённый доступ? Какие проблемы умеете решать сами, без передачи дальше?", "Расскажите, как вы работаете в команде. Был ли случай разногласий с коллегами или руководителем — и как вы из него вышли?", "Почему вы откликнулись именно на эту вакансию? Что вы знаете о работе, которая вас ждёт, и чем она вам интересна?", "Какой формат и график работы вам подходит — офис, удалённо или гибрид — и почему именно такой?", "Как вы планируете развиваться в профессии в ближайшие год-два? Чему хотите научиться и что для этого уже делаете?", "Что ещё важно знать о вас HR-специалисту, о чём мы не спросили и что поможет принять решение?"]};
+const FAQ = [["Что будет после собеседования в боте?", "Сразу после последнего ответа заявка сохраняется, и нейросеть анализирует ваши ответы: ставит оценки по компетенциям вакансии, пишет краткую выжимку, сильные стороны и недостатки заявки.\n\nДальше заявка встаёт в очередь к HR-специалисту. Он видит анализ нейросети и все ваши ответы и принимает решение сам. Если вас выберут, в этот бот придёт сообщение, а HR свяжется с вами лично."], ["Сколько ждать ответа?", "Анализ нейросети занимает меньше минуты, заявка сразу уходит HR.\n\nРешение принимает человек, поэтому точный срок бот не обещает. Статус своей заявки можно посмотреть в любой момент: кнопка «Моя заявка» на стартовом экране. Если заявку примут, сюда придёт отдельное сообщение."], ["Какие вакансии сейчас открыты и что для них нужно?", "Сейчас открыты три вакансии:\n• Python-разработчик — обязательные навыки: python, sql, git; опыт от 2 лет.\n• Аналитик данных — обязательные навыки: sql, excel, python; опыт от 2 лет.\n• Специалист поддержки — обязательные навыки: коммуникация, windows; опыт от 1 года.\nОткликнуться можно прямо здесь: кнопка «Пройти собеседование»."], ["Как проходит собеседование и как отвечать?", "Бот задаёт 10 открытых вопросов: про прошлое место работы, сложную задачу, достижения, навыки на примерах, команду, мотивацию и планы. Отвечать «да» или «нет» не получится — нужны развёрнутые ответы своими словами.\n\nЧем подробнее и конкретнее вы расскажете (что делали лично вы, какой был результат), тем точнее нейросеть оценит заявку. Короткие общие ответы — главный повод для статуса «недостаточно данных»."], ["Как нейросеть оценивает заявку?", "У каждой вакансии есть матрица из пяти компетенций с описанием идеального уровня: например, профессиональные навыки, опыт, самостоятельность, коммуникация и мотивация.\n\nНейросеть сверяет ваши ответы с этой матрицей, ставит оценку по каждой компетенции и общий балл, а также обязательно выписывает недостатки заявки — чего не хватает и что осталось неясно. Но финальное решение всегда за HR-специалистом: нейросеть только предлагает статус, человек решает."], ["У меня мало опыта. Есть смысл откликаться?", "Смотря на вакансию. Для Python-разработчика и аналитика данных нужен опыт от 2 лет, для специалиста поддержки — от 1 года.\n\nЕсли опыта меньше, всё равно расскажите честно, что умеете: нейросеть и HR увидят ваши ответы целиком, а не только цифру стажа. Сильные примеры из практики иногда весят больше формального опыта."], ["Работа удалённая или в офисе? Какой график?", "Формат гибридный: часть недели в офисе, часть — удалённо, детали зависят от команды и обсуждаются с HR. График стандартный, 5/2.\n\nНа собеседовании бот спросит, какой формат подходит вам, — HR увидит это в заявке."], ["Какая зарплата?", "Точную вилку называет HR при личном общении: она зависит от вашего опыта и результата собеседования. Бот зарплату не обещает и не торгуется — это разговор с человеком."], ["Что означают статусы заявки?", "У каждой заявки один из четырёх статусов:\n\n✅ принята — HR выбрал вас, ждите сообщения и плана первых недель;\n🟡 требуется уточнение — в целом подходите, но HR хочет задать дополнительные вопросы;\n⚪ недостаточно данных — ответов мало или они слишком общие, судить о кандидате сложно;\n🔴 отклонена — под эту вакансию сейчас нужен другой профиль.\n\nСначала статус предлагает нейросеть, потом его подтверждает или меняет HR."], ["Что делать, если заявку отклонили?", "Не расстраивайтесь: отказ по одной вакансии не значит, что вы плохой специалист. Можно пройти собеседование ещё раз, ответив подробнее и с примерами, или попробовать другую вакансию, если ваш профиль ближе к ней. Запрета на повторный отклик нет."]];
+const VAC_TITLES = {python_dev:'Python-разработчик',analyst:'Аналитик данных',support:'Специалист поддержки'};
+const interview = {started:false,completed:false,vacancy:'python_dev',name:'',idx:0,answers:[],warned:false};
+
+function startInterview(vacancy,skipName){
+  interview.started=true; interview.vacancy=vacancy; interview.idx=0;
+  interview.answers=Array(10).fill(''); interview.warned=false;
+  document.getElementById('name-vacancy').textContent=VAC_TITLES[vacancy];
+  document.getElementById('q-vacancy').textContent=VAC_TITLES[vacancy];
+  if(skipName){ renderQuestion(); go('s-q'); }
+  else go('s-name');
+}
+function submitName(){
+  const name=document.getElementById('cand-name').value.trim();
+  const err=document.getElementById('name-err');
+  if(name.length<2){ err.textContent='Напишите имя, чтобы HR знал, чья это заявка.'; return; }
+  err.textContent=''; interview.name=name;
+  renderQuestion(); go('s-q');
+}
+function renderQuestion(){
+  const i=interview.idx;
+  document.getElementById('q-num').textContent=i+1;
+  document.getElementById('q-fill').style.width=((i+1)*10)+'%';
+  document.getElementById('q-text').textContent=QUESTIONS[interview.vacancy][i];
+  document.getElementById('answer').value=interview.answers[i]||'';
+  document.getElementById('q-hint').textContent='Отвечайте развёрнуто: что было, что вы сделали лично и чем всё закончилось.';
+  document.getElementById('q-hint').style.color='';
+  document.getElementById('q-next').innerHTML = i===9 ? 'Отправить заявку <span class="arr">→</span>' : 'Далее <span class="arr">→</span>';
+  document.getElementById('s-q').scrollTop=0;
+}
+function saveAnswer(){ interview.answers[interview.idx]=document.getElementById('answer').value.trim(); }
+function nextQuestion(){
+  saveAnswer();
+  const a=interview.answers[interview.idx];
+  const hint=document.getElementById('q-hint');
+  if(!a){
+    hint.textContent='Ответ пустой. Расскажите хотя бы в двух-трёх предложениях.';
+    hint.style.color='var(--burgundy)'; return;
   }
-  if (run) runs.push(run);
-  if (runs.some(r => r >= 5)) return true;
-  if (cyrillic && runs.filter(r => r >= 3).length >= 2) return true;
-  return false;
-}
-function cleanText(text){
-  return text.replace(/[A-Za-zА-Яа-яЁё]{4,}/g, m => wordGibberish(m.toLowerCase()) ? "" : m);
-}
-function gibberishFieldCount(d){
-  let bad = 0;
-  for (const val of [d.skills, d.last_job, d.education, d.city, d.about]){
-    if (!val) continue;
-    const words = String(val).toLowerCase().match(/[a-zа-яё]+/g) || [];
-    if (!words.length) continue;
-    const hasGib = words.some(wordGibberish);
-    const hasNormal = words.some(w => w.length >= 4 && !wordGibberish(w));
-    if (hasGib && !hasNormal) bad++;
+  if(a.length<30 && !interview.warned){
+    interview.warned=true;
+    hint.textContent='Ответ короткий, нейросеть оценит его ниже. Допишите подробнее или нажмите «Далее» ещё раз.';
+    hint.style.color='var(--amber)'; return;
   }
-  return bad;
+  interview.warned=false;
+  if(interview.idx<9){ interview.idx++; renderQuestion(); }
+  else finishInterview();
 }
-function g(x){ return String(parseFloat(x.toFixed(6))); }
-function scoreResume(d){
-  const v = META[d.vacancy_id] || META.python_dev;
-  const resume = `Опыт работы (лет): ${d.experience}\nНавыки: ${d.skills}\nПоследнее место работы: ${d.last_job}\nОбразование: ${d.education}\nГород: ${d.city}\nО себе: ${d.about}`;
-  const cleaned = cleanText(resume);
-  const low = " " + cleaned.toLowerCase() + " ";
-  const extra = [...new Set(Object.entries(SYNONYMS).filter(([syn]) => low.includes(" " + syn) || low.includes(syn + ",") || low.includes(syn + ":")).map(([,c]) => c))].sort();
-  const t = " " + (cleaned + " " + extra.join(" ")).toLowerCase() + " ";
-  const foundReq = v.req.filter(sk => t.includes(sk));
-  const missingReq = v.req.filter(sk => !t.includes(sk));
-  const foundNice = v.nice.filter(sk => t.includes(sk));
-  const years = Number(d.experience) || 0;
-  const skillPts = pyRound(60 * foundReq.length / Math.max(1, v.req.length));
-  const expPts = years >= v.min ? 30 : pyRound(30 * years / v.min);
-  const nicePts = v.nice.length ? pyRound(10 * foundNice.length / v.nice.length) : 0;
-  let total = skillPts + expPts + nicePts;
-  const reasons = [
-    `Обязательные навыки: ${foundReq.length}/${v.req.length} → ${skillPts}/60`,
-    `Опыт: ${g(years)} лет (нужно ≥${g(v.min)}) → ${expPts}/30`,
-    `Желательные навыки: ${foundNice.length}/${v.nice.length} → ${nicePts}/10`,
-  ];
-  let verdict;
-  if (years < v.min) { verdict = "rejected"; reasons.push(`Стоп-правило: опыт ${g(years)} < ${g(v.min)} лет — вежливый отказ.`); }
-  else if (missingReq.length) { verdict = total >= v.review ? "review" : "rejected"; reasons.push(`Не хватает обязательного навыка (${missingReq.join(", ")}) — в онбординг нельзя, только ручная проверка HR.`); }
-  else if (total >= v.pass) verdict = "passed";
-  else if (total >= v.review) verdict = "review";
-  else verdict = "rejected";
-  if (gibberishFieldCount(d) >= 1) {
-    total = Math.min(total, 49);
-    verdict = "rejected";
-    reasons.push("Анти-мусор: поля анкеты заполнены случайным набором букв — балл ограничен 49, нужна настоящая анкета.");
-  }
-  return {total, verdict, reasons, v};
+function prevQuestion(){
+  saveAnswer(); interview.warned=false;
+  if(interview.idx>0){ interview.idx--; renderQuestion(); }
+  else go('s-vac');
 }
-function onboardingPlan(name, v){
-  const first = (name || "Коллега").split(" ")[0] || "Коллега";
-  return `${first}, вы прошли первичный отбор на «${v.title}»!\n\nВаш план ввода в должность:\n📅 День 1 — знакомство с командой, доступы, рабочее место, встреча с наставником (11:00)\n📅 День 2 — изучить внутренние регламенты и базу знаний, тестовая задача №1\n📅 День 3 — тестовая задача №2 по профилю: ${v.req.join(", ")}\n📅 Неделя 1 — первая реальная задача под присмотром наставника\n📅 Неделя 2 — разбор результатов с руководителем, план на испытательный срок\n\nВопросы в любое время: HR — @hr, наставник встретит вас в первый день.`;
-}
-function renderResult(d, r){
-  $("res-score").textContent = r.total;
-  const vv = $("res-verdict");
-  vv.textContent = {passed:"✅ Прошёл первичный отбор", review:"🟡 Ручная проверка HR", rejected:"❌ Пока не подходит"}[r.verdict];
-  vv.className = "verdict" + (r.verdict === "passed" ? " passed" : "");
-  $("res-reasons").innerHTML = r.reasons.map(x => `<div>${x}</div>`).join("");
-  const plan = $("res-plan");
-  if (r.verdict === "passed") { plan.style.display = "block"; plan.innerHTML = ""; plan.textContent = onboardingPlan(d.name, r.v); }
-  else plan.style.display = "none";
-  $("res-note").textContent = {
-    passed: "Карточка кандидата уже ушла HR, а этот результат продублирован в чат с ботом.",
-    review: "Резюме передано HR-менеджеру на ручную проверку, ответ — в течение 3 рабочих дней. Разбор продублирован в чат с ботом.",
-    rejected: "Спасибо за интерес! Под эту вакансию нужен другой профиль, разбор по пунктам продублирован в чат с ботом."
-  }[r.verdict];
-  $("close-btn").textContent = tg ? "Готово" : "Заполнить ещё одну";
-}
-$("close-btn").onclick = ()=>{
-  if (tg) tg.close();
-  else { $("done").classList.remove("show"); $("form-view").style.display = ""; const b = $("submit"); b.disabled = false; b.textContent = "Отправить анкету"; window.scrollTo(0,0); }
-};
-
-$("submit").onclick = ()=>{
-  if (!$("name").value.trim()){
-    $("name").classList.add("err"); $("name-error").classList.add("show"); $("name").focus();
-    if (tg) tg.HapticFeedback.notificationOccurred("error");
+function finishInterview(){
+  interview.completed=true;
+  go('s-analyzing');
+  if(tg && tg.initData){
+    const payload={type:'application',vacancy:interview.vacancy,name:interview.name,
+      answers:QUESTIONS[interview.vacancy].map((q,i)=>({q,a:interview.answers[i]}))};
+    setTimeout(()=>tg.sendData(JSON.stringify(payload)),900);
     return;
   }
-  const d = collect();
-  const btn = $("submit");
-  btn.disabled = true; btn.textContent = "Считаем результат…";
   setTimeout(()=>{
-    if (tg && tg.initData) tg.sendData(JSON.stringify(d));
-    renderResult(d, scoreResume(d));
-    $("form-view").style.display="none"; $("done").classList.add("show");
-    if (tg) tg.expand();
-    const toResult = ()=>{
-      window.scrollTo(0,0);
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-      $("done").scrollIntoView({block:"start", behavior:"auto"});
-    };
-    toResult();
-    setTimeout(toResult, 60);
-    setTimeout(toResult, 350);
-    if (!tg) {
-      $("copytext2").textContent =
-`Опыт работы (лет): ${d.experience}
-Навыки: ${d.skills}
-Последнее место работы: ${d.last_job}
-Образование: ${d.education}
-Город: ${d.city}
-О себе: ${d.about}`;
-      $("copybox2").style.display="block";
-    }
-  }, 500);
-};
-renderVacancies(); renderChips(); renderExp();
+    const id=Math.max(...APPS.map(a=>a.id))+1;
+    APPS.unshift({
+      id, name:interview.name||'Без имени', demo:false,
+      vacancy:VAC_TITLES[interview.vacancy], status:'недостаточно данных',
+      overall:null, scores:{},
+      summary:'Заявка только что отправлена из мини-приложения. В настоящем приложении здесь сразу появится анализ нейросети.',
+      strengths:[], shortcomings:['Анализ нейросети ещё не выполнен.'],
+      verdict:'Ожидает анализа.',
+      answers:QUESTIONS[interview.vacancy].map((q,i)=>({q,a:interview.answers[i]}))
+    });
+    currentId=id;
+    renderStats(); renderFilters(); renderList();
+    go('s-queue');
+  },1900);
+}
+document.getElementById('faq-list').innerHTML=FAQ.map(([q,a],i)=>`
+  <details><summary><span class="qn">${String(i+1).padStart(2,'0')}</span>${esc(q)}</summary>
+  <div class="ans">${esc(a).replace(/\n/g,'<br>')}</div></details>`).join('');
+
+/* код доступа HR */
+function openGate(){ pendingScreen='s-hr'; go('s-gate'); focusCode(); }
+function focusCode(){
+  const inputs=document.querySelectorAll('#code-row input');
+  inputs.forEach(i=>i.value='');
+  document.getElementById('code-err').textContent='';
+  setTimeout(()=>inputs[0].focus(),350);
+}
+document.querySelectorAll('#code-row input').forEach((inp,i,all)=>{
+  inp.addEventListener('input',()=>{
+    inp.value=inp.value.replace(/\D/g,'').slice(0,1);
+    if(inp.value && i<2) all[i+1].focus();
+    if(i===2 && inp.value) checkCode();
+  });
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Backspace' && !inp.value && i>0) all[i-1].focus();
+  });
+});
+function checkCode(){
+  const code=[...document.querySelectorAll('#code-row input')].map(i=>i.value).join('');
+  if(code==='111'){
+    hrUnlocked=true;
+    if(pendingScreen==='s-detail') renderDetail(currentId);
+    go(pendingScreen);
+  }else{
+    document.getElementById('code-err').textContent='Неверный код. Панель HR закрыта для посторонних.';
+    const row=document.getElementById('code-row');
+    row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
+    focusCode();
+  }
+}
+function lockHR(){ hrUnlocked=false; go('s-start'); }
+
+renderStats(); renderFilters(); renderList(); renderDetail(currentId);
+const tg = window.Telegram && window.Telegram.WebApp;
+if(tg){ tg.ready(); tg.expand(); }
+function applyTheme(t){
+  document.documentElement.dataset.theme=t;
+  try{ localStorage.setItem('hrbot-theme',t); }catch(e){}
+  if(tg && tg.setHeaderColor) tg.setHeaderColor(t==='dark' ? '#100e0b' : '#faf6ee');
+}
+applyTheme((()=>{ try{ return localStorage.getItem('hrbot-theme')||'light'; }catch(e){ return 'light'; } })());
+document.getElementById('theme-toggle').addEventListener('click',()=>{
+  applyTheme(document.documentElement.dataset.theme==='dark' ? 'light' : 'dark');
+});
+document.addEventListener('touchmove',e=>{
+  if(!e.target.closest('.screen')) e.preventDefault();
+},{passive:false});
+if(location.hash){ const t=location.hash.slice(1); if(t==='s-q') startInterview('python_dev',true); else go(t); }
 </script>
 </body>
 </html>
