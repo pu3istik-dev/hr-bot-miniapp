@@ -1014,15 +1014,28 @@ document.querySelectorAll('#code-row input').forEach((inp,i,all)=>{
     if(e.key==='Backspace' && !inp.value && i>0) all[i-1].focus();
   });
 });
+let codeAttempts=0, codeLockedUntil=0;
 function checkCode(){
+  const err=document.getElementById('code-err');
+  if(Date.now()<codeLockedUntil){
+    err.textContent='Слишком много попыток. Подождите '+Math.ceil((codeLockedUntil-Date.now())/1000)+' с.';
+    return;
+  }
   const code=[...document.querySelectorAll('#code-row input')].map(i=>i.value).join('');
   if(code==='111'){
+    codeAttempts=0;
     blurAll(); clearCode();
     hrUnlocked=true;
     if(pendingScreen==='s-detail') renderDetail(currentId);
     go(pendingScreen);
   }else{
-    document.getElementById('code-err').textContent='Неверный код. Панель HR закрыта для посторонних.';
+    codeAttempts++;
+    if(codeAttempts>=5){
+      codeLockedUntil=Date.now()+60000; codeAttempts=0;
+      err.textContent='Слишком много попыток. Ввод заблокирован на 60 секунд.';
+    }else{
+      err.textContent='Неверный код. Панель HR закрыта для посторонних.';
+    }
     const row=document.getElementById('code-row');
     row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
     clearCode();
