@@ -547,25 +547,6 @@ input::placeholder{color:var(--faint)}
     <div id="faq-list"></div>
   </section>
 
-  <section class="screen" id="s-gate">
-    <div class="top"><button class="back" onclick="exitGate()">← Назад</button><span class="where">панель HR</span></div>
-    <div style="height:64px"></div>
-    <h1 class="display" style="font-size:44px;text-align:center">Код<br>доступа</h1>
-    <div style="height:20px"></div>
-    <p class="lede" style="text-align:center;margin:0 auto">Заявки кандидатов видит только HR-специалист. Введите специальный код.</p>
-    <div style="height:40px"></div>
-    <div class="code-row" id="code-row">
-      <input type="tel" inputmode="numeric" maxlength="1" aria-label="Первая цифра кода">
-      <input type="tel" inputmode="numeric" maxlength="1" aria-label="Вторая цифра кода">
-      <input type="tel" inputmode="numeric" maxlength="1" aria-label="Третья цифра кода">
-    </div>
-    <div style="height:16px"></div>
-    <p class="code-err" id="code-err"></p>
-    <div class="spacer"></div>
-    <button class="btn" onclick="checkCode()">Войти в панель <span class="arr">→</span></button>
-    <button class="hr-link" onclick="blurAll()">Готово, скрыть клавиатуру</button>
-    <button class="hr-link" data-go="s-start">Я кандидат</button>
-  </section>
 
   <section class="screen" id="s-queue-empty">
     <div class="top"><span class="wordmark">HR<em>·</em>Bot</span><span class="where">очередь</span></div>
@@ -593,104 +574,18 @@ input::placeholder{color:var(--faint)}
     <button class="btn ghost" data-go="s-start">Моя заявка</button>
   </section>
 
-  <section class="screen" id="s-hr">
-    <div class="top"><span class="wordmark">HR<em>·</em>Bot</span><button class="where" style="font-weight:700;min-height:44px" onclick="lockHR()">выйти и запереть</button></div>
-    <div style="height:32px"></div>
-    <h1 class="display" style="font-size:40px">Заявки</h1>
-    <div style="height:24px"></div>
-    <div class="stats" id="stats"></div>
-    <div class="filters" id="filters"></div>
-    <div id="applist"></div>
-    <p class="hint" style="padding:18px 0 4px">Нажмите на заявку, чтобы открыть полный разбор нейросети.</p>
-  </section>
 
-  <section class="screen" id="s-detail">
-    <div id="detail"></div>
-  </section>
 
   <nav class="tabbar" id="tabbar" aria-label="Основная навигация">
     <button data-tab="s-start" class="on"><span class="tic">§</span>Главная</button>
     <button data-tab="s-vac"><span class="tic">№</span>Вакансии</button>
     <button data-tab="s-faq"><span class="tic">?</span>Вопросы</button>
     <button data-tab="s-queue"><span class="tic">◷</span>Очередь</button>
-    <button data-tab="s-hr"><span class="tic">✦</span>HR</button>
   </nav>
   <div class="toast" id="toast"></div>
 </main>
 
 <script>
-const APPS = [
- {
-  "id": 6,
-  "name": "Тест: новая модель оценивания",
-  "demo": true,
-  "vacancy": "Python-разработчик",
-  "vacancy_key": "python_dev",
-  "status": "требуется уточнение",
-  "overall": 68,
-  "scores": {
-   "hard": 6,
-   "soft": 7,
-   "formal": 8,
-   "extra": 10
-  },
-  "summary": "Кандидат с 3-летним опытом в логистике, владеющий Python, SQL и Git на уровне самостоятельной работы. Есть конкретный кейс оптимизации производительности и полное владение дополнительными навыками (Docker, FastAPI, Linux, Pytest). Ответы на открытые вопросы достаточно лаконичны, но содержат ключевые технические детали.",
-  "strengths": [
-   "Конкретный измеримый результат: ускорение расчёта маршрутов с 8 сек до 300 мс.",
-   "Полное владение всеми дополнительными навыками из чеклиста (Docker, FastAPI, Linux, Pytest).",
-   "Здоровая реакция на стресс в мини-кейсе: фокус на фактах и тесты, а не на эмоциях."
-  ],
-  "shortcomings": [
-   "Ответ на вопрос о пошаговом решении задачи (Вопрос 4) слишком общий и не раскрывает детали реализации (например, как именно будет происходить взаимодействие с БД или обработка ошибок).",
-   "Шкальная оценка Git как 'могу с подсказками' может указывать на недостаточную автоматизацию процессов, несмотря на опыт работы в команде.",
-   "Отсутствие деталей о том, как именно использовался SQL в ежедневной работе (только упоминание сервисов)."
-  ],
-  "verdict": "Кандидат соответствует требованиям по опыту и навыкам, но ответы на технические вопросы слишком сжаты. Необходимо уточнить детали реализации задач и уровень уверенности в Git в живом интервью.",
-  "answers": [
-   {
-    "q": "Насколько уверенно вы владеете: Python?",
-    "a": "Python: работаю самостоятельно"
-   },
-   {
-    "q": "Насколько уверенно вы владеете: SQL?",
-    "a": "SQL: работаю самостоятельно"
-   },
-   {
-    "q": "Насколько уверенно вы владеете: Git?",
-    "a": "Git: могу с подсказками и поиском"
-   },
-   {
-    "q": "Сможете ли вы написать небольшой скрипт или эндпоинт на Python, который берёт данные из SQL-базы и отдаёт результат? Расскажите по шагам, как именно будете делать: с чего начнёте и как проверите, что всё работает.",
-    "a": "Сначала спроектирую таблицы и индексы, потом напишу эндпоинт на FastAPI с валидацией, запросы проверю EXPLAIN, покрою тестами и задеплою в Docker."
-   },
-   {
-    "q": "Где вы работали и сколько лет? Как именно вы использовали Python, SQL и Git в реальных задачах: что писали сами, как часто и какой был результат?",
-    "a": "Три года Python-разработчиком в логистике: каждый день писал сервисы расчёта маршрутов на Python и SQL, Git — ветки и ревью в команде из пяти человек."
-   },
-   {
-    "q": "Расскажите о самой сложной задаче или достижении в вашей работе: в чём была сложность, что сделали лично вы и какой получился результат?",
-    "a": "Ускорил расчёт маршрутов с 8 секунд до 300 миллисекунд: нашёл узкое место профилированием, добавил индексы и кэш."
-   },
-   {
-    "q": "Мини-кейс: завтра релиз, а коллега на ревью резко раскритиковал ваш код при всей команде. Как вы поступите? Расскажите, что скажете и что сделаете дальше.",
-    "a": "Сначала выслушаю замечания по существу, отделю эмоции от фактов, исправлю реальное, спорное обсужу с цифрами и тестами, релиз не сорву."
-   },
-   {
-    "q": "Формальные требования: какое у вас образование, есть ли дипломы или сертификаты по специальности и какой общий стаж работы по этой профессии? Можно коротко, одной-двумя фразами.",
-    "a": "Высшее техническое образование, диплом инженера-программиста, стаж по специальности 3 года."
-   },
-   {
-    "q": "Дополнительные навыки: отметьте, чем из этого вы владеете. Это не обязательные требования — хорошо, если есть, остальному научит компания.",
-    "a": "Дополнительные навыки: Docker — да, FastAPI — да, Linux — да, Pytest — да"
-   },
-   {
-    "q": "Почему вы откликнулись именно на эту вакансию и какой формат работы вам подходит — офис, удалённо или гибрид? Расскажите коротко, чем эта работа вам интересна.",
-    "a": "Интересны задачи с нагрузкой и данными, хочу расти в архитектуру. Формат гибрид, 5/2 устраивает."
-   }
-  ],
-  "date": "2026-12-27"
- }
-];
 const GROUP_TITLES = {hard:'Хард-навыки',soft:'Софт-навыки',formal:'Формальные требования',extra:'Дополнительные навыки'};
 const GROUP_ORDER = ['hard','soft','formal','extra'];
 /* веса групп по методу Саати, те же матрицы, что в hr_bot/scoring_model.py */
@@ -701,27 +596,20 @@ const STATUS_COLOR = {
   "недостаточно данных":"var(--slate)",
   "отклонена":"var(--burgundy)"
 };
-const STATUS_SHORT={"принята":"принята","требуется уточнение":"уточнение","недостаточно данных":"недостаточно","отклонена":"отклонена"};
-const FILTERS = ["все","принята","требуется уточнение","недостаточно данных","отклонена"];
-let filter = "все";
-let currentId = APPS[0].id;
 
 const screens=document.querySelectorAll('.screen');
 const tabs=document.querySelectorAll('.tabbar button');
-let hrUnlocked=false, pendingScreen='s-hr';
 function go(id){
-  if((id==='s-hr'||id==='s-detail') && !hrUnlocked){ pendingScreen=id; id='s-gate'; }
   if(id==='s-queue' && !interview.completed) id='s-queue-empty';
   screens.forEach(s=>s.classList.toggle('on',s.id===id));
-  const tabFor={'s-queue-empty':'s-queue','s-detail':'s-hr','s-gate':'s-hr','s-name':'s-vac','s-q':'s-vac','s-analyzing':'s-queue'}[id]||id;
+  const tabFor={'s-queue-empty':'s-queue','s-name':'s-vac','s-q':'s-vac','s-analyzing':'s-queue'}[id]||id;
   tabs.forEach(t=>t.classList.toggle('on',t.dataset.tab===tabFor));
   document.getElementById('tabbar').classList.toggle('hidden',
-    ['s-name','s-q','s-analyzing','s-gate','s-detail'].includes(id));
+    ['s-name','s-q','s-analyzing'].includes(id));
   const scr=document.getElementById(id); if(scr) scr.scrollTop=0;
 }
 document.querySelectorAll('[data-go]').forEach(el=>{
   el.addEventListener('click',()=>{
-    if(el.dataset.go==='s-detail') renderDetail(currentId);
     go(el.dataset.go);
   });
 });
@@ -730,104 +618,6 @@ tabs.forEach(t=>t.addEventListener('click',()=>go(t.dataset.tab)));
 function scoreColor(v){ if(v==null) return 'var(--slate)'; return v>=70 ? "var(--emerald)" : v>=45 ? "var(--champagne)" : "var(--burgundy)"; }
 function esc(s){ return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function short(s,n){ s=String(s||''); return s.length>n ? s.slice(0,n-1).trimEnd()+'…' : s; }
-
-function renderStats(){
-  const total=APPS.length;
-  const acc=APPS.filter(a=>a.status==='принята').length;
-  const cla=APPS.filter(a=>a.status==='требуется уточнение').length;
-  const rej=APPS.filter(a=>a.status==='отклонена').length;
-  document.getElementById('stats').innerHTML =
-    `<div><div class="num">${total}</div><div class="cap">всего заявок</div></div>
-     <div><div class="num" style="color:var(--emerald)">${acc}</div><div class="cap">принято</div></div>
-     <div><div class="num" style="color:var(--amber)">${cla}</div><div class="cap">нужно уточнение</div></div>
-     <div><div class="num" style="color:var(--burgundy)">${rej}</div><div class="cap">отклонено</div></div>`;
-}
-function renderFilters(){
-  document.getElementById('filters').innerHTML = FILTERS.map(f=>{
-    const cnt = f==='все' ? APPS.length : APPS.filter(a=>a.status===f).length;
-    const label = f==='все' ? 'Все' : f[0].toUpperCase()+f.slice(1);
-    return `<button class="${filter===f?'on':''}" onclick="setFilter('${f}')">${label} <span class="cnt">${cnt}</span></button>`;
-  }).join('');
-}
-function setFilter(f){ filter=f; renderFilters(); renderList(); }
-function renderList(){
-  const list = APPS.filter(a=>filter==='все'||a.status===filter);
-  const el=document.getElementById('applist');
-  if(!list.length){ el.innerHTML='<p class="empty">В этом списке пока пусто.</p>'; return; }
-  el.innerHTML=list.map(a=>`
-    <button class="app" onclick="openDetail(${a.id})">
-      <span class="head">
-        <span class="score" style="color:${scoreColor(a.overall)}">${a.overall??'—'}</span>
-        <span class="who"><span class="n">${esc(a.name)}</span><span class="v">${esc(a.vacancy)}</span></span>
-        <span class="status" style="color:${STATUS_COLOR[a.status]}">${esc(STATUS_SHORT[a.status])}</span>
-        <span class="arr">→</span>
-      </span>
-      <span class="sum">${esc(short(a.summary,150))}</span>
-      <span class="flaw"><span>Недостатки:</span> ${esc(short((a.shortcomings||[]).join('; '),150))}</span>
-    </button>`).join('');
-}
-function openDetail(id){ currentId=id; renderDetail(id); go('s-detail'); }
-
-function renderDetail(id){
-  const a=APPS.find(x=>x.id===id); if(!a) return;
-  const w=WEIGHTS[a.vacancy_key]||{};
-  const comps=Object.keys(a.scores||{}).length?GROUP_ORDER.filter(g=>g in a.scores).map(g=>{
-    const v=a.scores[g], pct=Math.round((w[g]||0)*100);
-    const contrib=Math.round(v/10*(w[g]||0)*100);
-    return `
-    <div class="comp">
-      <div class="row"><span class="name">${GROUP_TITLES[g]} <span style="color:var(--faint);font-weight:500">· вес ${pct}% · вклад ${contrib}</span></span><span class="val" style="color:${scoreColor(v*10)}">${v}<small> / 10</small></span></div>
-      <div class="track"><div class="fill" style="width:${v*10}%;background:${scoreColor(v*10)}"></div></div>
-    </div>`;}).join(''):'<p>Анализ нейросети ещё не выполнен.</p>';
-  const strengths=(a.strengths||[]).length
-    ? `<ul class="plain good">${a.strengths.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`
-    : '<p>Нейросеть не нашла сильных сторон.</p>';
-  const flaws=`<ul class="plain bad">${(a.shortcomings||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`;
-  const qa=(a.answers||[]).map((p,i)=>`
-    <details><summary><span class="qn">${String(i+1).padStart(2,'0')}</span>${esc(short(p.q,90))}</summary>
-    <div class="ans">${esc(p.a)}</div></details>`).join('');
-  document.getElementById('detail').innerHTML=`
-    <button class="back" onclick="go('s-hr')">← Все заявки</button>
-    <div style="height:10px"></div>
-    <h1 class="display" style="font-size:38px">${esc(a.name)}</h1>
-    <p class="hint" style="margin-top:8px">${esc(a.vacancy)} · заявка №${a.id}</p>
-    <div style="height:26px"></div>
-    <div class="detail-head">
-      <div class="detail-score" style="color:${scoreColor(a.overall)}">${a.overall??'—'}<small> / 100</small></div>
-      <span class="pill" style="color:${STATUS_COLOR[a.status]}">${esc(a.status)}</span>
-    </div>
-    <p class="hint" style="margin-top:10px">Общий балл: оценки групп с весами по методу Саати</p>
-    <div class="sec"><h2>Группы навыков · веса по Саати</h2>${comps}</div>
-    <div class="sec"><h2>Выжимка нейросети</h2><p>${esc(a.summary)}</p></div>
-    <div class="sec"><h2>Сильные стороны</h2>${strengths}</div>
-    <div class="sec"><h2>Недостатки заявки</h2>${flaws}</div>
-    <div class="sec"><h2>Вердикт нейросети</h2><p>${esc(a.verdict)}</p></div>
-    <div class="sec"><h2>Вопросы и ответы</h2>${qa}</div>
-    <div class="actions">
-      <button class="accept" onclick="decide(${a.id},'принята')">Принять</button>
-      <button class="clarify" onclick="decide(${a.id},'требуется уточнение')">Уточнение</button>
-      <button class="reject" onclick="decide(${a.id},'отклонена')">Отклонить</button>
-    </div>
-    <p class="hint" style="margin-top:14px">Решение принимает HR. При принятии кандидату в бот уйдёт сообщение и план онбординга.</p>`;
-}
-let toastTimer;
-function toast(msg){
-  const t=document.getElementById('toast');
-  t.textContent=msg; t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
-}
-function decide(id,status){
-  const a=APPS.find(x=>x.id===id); a.status=status;
-  renderStats(); renderFilters(); renderList(); renderDetail(id);
-  const t=document.getElementById('toast');
-  t.textContent = status==='принята'
-    ? `Заявка «${a.name}» принята. Кандидату в бот уйдёт сообщение и план онбординга.`
-    : `Статус заявки «${a.name}» изменён: ${status}.`;
-  t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove('show'),3400);
-}
 
 const STEPS = {"python_dev": [{"type": "scale", "group": "hard", "skill": "python", "q": "Насколько уверенно вы владеете: Python?", "options": ["Работаю самостоятельно", "Могу с подсказками и поиском", "Вижу впервые"]}, {"type": "scale", "group": "hard", "skill": "sql", "q": "Насколько уверенно вы владеете: SQL?", "options": ["Работаю самостоятельно", "Могу с подсказками и поиском", "Вижу впервые"]}, {"type": "scale", "group": "hard", "skill": "git", "q": "Насколько уверенно вы владеете: Git?", "options": ["Работаю самостоятельно", "Могу с подсказками и поиском", "Вижу впервые"]}, {"type": "text", "group": "hard", "nudge": true, "q": "Сможете ли вы написать небольшой скрипт или эндпоинт на Python, который берёт данные из SQL-базы и отдаёт результат? Расскажите по шагам, как именно будете делать: с чего начнёте и как проверите, что всё работает."}, {"type": "text", "group": "formal", "nudge": true, "q": "Где вы работали и сколько лет? Как именно вы использовали Python, SQL и Git в реальных задачах: что писали сами, как часто и какой был результат?"}, {"type": "text", "group": "hard", "nudge": true, "q": "Расскажите о самой сложной задаче или достижении в вашей работе: в чём была сложность, что сделали лично вы и какой получился результат?"}, {"type": "text", "group": "soft", "nudge": true, "q": "Мини-кейс: завтра релиз, а коллега на ревью резко раскритиковал ваш код при всей команде. Как вы поступите? Расскажите, что скажете и что сделаете дальше."}, {"type": "text", "group": "formal", "nudge": false, "q": "Формальные требования: какое у вас образование, есть ли дипломы или сертификаты по специальности и какой общий стаж работы по этой профессии? Можно коротко, одной-двумя фразами."}, {"type": "checklist", "group": "extra", "q": "Дополнительные навыки: отметьте, чем из этого вы владеете. Это не обязательные требования — хорошо, если есть, остальному научит компания.", "items": ["Docker", "FastAPI", "Linux", "Pytest"]}, {"type": "text", "group": "soft", "nudge": true, "q": "Почему вы откликнулись именно на эту вакансию и какой формат работы вам подходит — офис, удалённо или гибрид? Расскажите коротко, чем эта работа вам интересна."}], "analyst": [{"type": "scale", "group": "hard", "skill": "sql", "q": "Насколько уверенно вы владеете: SQL?", "options": ["Работаю самостоятельно", "Могу с подсказками и поиском", "Вижу впервые"]}, {"type": "scale", "group": "hard", "skill": "excel", "q": "Насколько уверенно вы владеете: Excel?", "options": ["Работаю самостоятельно", "Могу с подсказками и поиском", "Вижу впервые"]}, {"type": "scale", "group": "hard", "skill": "python", "q": "Насколько уверенно вы владеете: Python?", "options": ["Работаю самостоятельно", "Могу с подсказками и поиском", "Вижу впервые"]}, {"type": "text", "group": "hard", "nudge": true, "q": "Сможете ли вы посчитать конверсию из визитов в заказы по данным из таблицы и показать вывод руководителю? Расскажите по шагам, как именно будете делать: какие данные возьмёте, как посчитаете и как проверите цифру."}, {"type": "text", "group": "formal", "nudge": true, "q": "Где вы работали и сколько лет? Как именно вы использовали SQL, Excel и Python в реальных задачах: что считали сами, как часто и какие выводы из этого делали?"}, {"type": "text", "group": "hard", "nudge": true, "q": "Расскажите о самой сложной задаче или достижении в вашей работе: в чём была сложность, что сделали лично вы и какой получился результат?"}, {"type": "text", "group": "soft", "nudge": true, "q": "Мини-кейс: вы посчитали вывод из данных, а руководитель с ним не согласен и говорит, что цифры неправильные. Как вы поступите? Расскажите, что скажете и что сделаете дальше."}, {"type": "text", "group": "formal", "nudge": false, "q": "Формальные требования: какое у вас образование, есть ли дипломы или сертификаты по специальности и какой общий стаж работы по этой профессии? Можно коротко, одной-двумя фразами."}, {"type": "checklist", "group": "extra", "q": "Дополнительные навыки: отметьте, чем из этого вы владеете. Это не обязательные требования — хорошо, если есть, остальному научит компания.", "items": ["Power BI", "pandas", "Статистика"]}, {"type": "text", "group": "soft", "nudge": true, "q": "Почему вы откликнулись именно на эту вакансию и какой формат работы вам подходит — офис, удалённо или гибрид? Расскажите коротко, чем эта работа вам интересна."}], "support": [{"type": "scale", "group": "hard", "skill": "коммуникация", "q": "Насколько уверенно вы владеете: Коммуникация с пользователями?", "options": ["Работаю самостоятельно", "Могу с подсказками и поиском", "Вижу впервые"]}, {"type": "scale", "group": "hard", "skill": "windows", "q": "Насколько уверенно вы владеете: Windows?", "options": ["Работаю самостоятельно", "Могу с подсказками и поиском", "Вижу впервые"]}, {"type": "text", "group": "hard", "nudge": true, "q": "Сможете ли вы помочь пользователю, который не может войти в свой аккаунт и уже раздражён? Расскажите по шагам, что именно будете делать и что скажете пользователю."}, {"type": "text", "group": "formal", "nudge": true, "q": "Где вы работали и сколько лет? Как именно вы помогали пользователям: какие обращения решали сами, сколько примерно в день и с какими программами работали?"}, {"type": "text", "group": "hard", "nudge": true, "q": "Расскажите о самой сложной задаче или достижении в вашей работе: в чём была сложность, что сделали лично вы и какой получился результат?"}, {"type": "text", "group": "soft", "nudge": true, "q": "Мини-кейс: клиент кричит и ругается, а проблема возникла не по вашей вине и исправить её быстро нельзя. Как вы поступите? Расскажите, что скажете клиенту и что сделаете дальше."}, {"type": "text", "group": "formal", "nudge": false, "q": "Формальные требования: какое у вас образование, есть ли дипломы или сертификаты по специальности и какой общий стаж работы по этой профессии? Можно коротко, одной-двумя фразами."}, {"type": "checklist", "group": "extra", "q": "Дополнительные навыки: отметьте, чем из этого вы владеете. Это не обязательные требования — хорошо, если есть, остальному научит компания.", "items": ["Linux", "Английский язык"]}, {"type": "text", "group": "soft", "nudge": true, "q": "Почему вы откликнулись именно на эту вакансию и какой формат работы вам подходит — офис, удалённо или гибрид? Расскажите коротко, чем эта работа вам интересна."}]};
 const FAQ = [["Что будет после собеседования в боте?", "Сразу после последнего ответа заявка сохраняется, и нейросеть анализирует ваши ответы: ставит оценки по четырём группам навыков, пишет краткую выжимку, сильные стороны и недостатки заявки. Итоговый балл считает программа по весам групп.\n\nДальше заявка встаёт в очередь к HR-специалисту. Он видит анализ нейросети и все ваши ответы и принимает решение сам. Если вас выберут, в этот бот придёт сообщение, а HR свяжется с вами лично."], ["Сколько ждать ответа?", "Анализ нейросети занимает меньше минуты, заявка сразу уходит HR.\n\nРешение принимает человек, поэтому точный срок бот не обещает. Статус своей заявки можно посмотреть в любой момент: кнопка «Моя заявка» на стартовом экране. Если заявку примут, сюда придёт отдельное сообщение."], ["Какие вакансии сейчас открыты и что для них нужно?", "Сейчас открыты три вакансии:\n• Python-разработчик — обязательные навыки: python, sql, git; опыт от 2 лет.\n• Аналитик данных — обязательные навыки: sql, excel, python; опыт от 2 лет.\n• Специалист поддержки — обязательные навыки: коммуникация, windows; опыт от 1 года.\nОткликнуться можно прямо здесь: кнопка «Пройти собеседование»."], ["Как проходит собеседование и как отвечать?", "Собеседование состоит из шагов разных типов под разные навыки. Сначала шкала владения каждым обязательным навыком кнопками: «работаю самостоятельно», «могу с подсказками и поиском» или «вижу впервые» — отвечайте честно. Потом открытые вопросы: сможете ли вы сделать конкретную задачу вакансии и как именно, ваш опыт в работе, самая сложная задача, мини-кейс с ситуацией из командной работы, формальные требования и мотивация. В конце — чеклист дополнительных навыков да/нет.\n\nЧем подробнее и конкретнее вы расскажете (что делали лично вы, какой был результат), тем точнее нейросеть оценит заявку. Короткие общие ответы — главный повод для статуса «недостаточно данных»."], ["Как нейросеть оценивает заявку?", "Навыки делятся на четыре группы: хард-навыки, софт-навыки, формальные требования (опыт, образование, дипломы) и дополнительные навыки. У каждой вакансии свой вес групп, посчитанный методом Саати — попарным сравнением, что для этой вакансии важнее: у разработчика решают хард-навыки, у специалиста поддержки — софт.\n\nНейросеть ставит оценку каждой группе и обязательно выписывает недостатки заявки — чего не хватает и что осталось неясно. Итоговый балл считает программа по весам групп, а не нейросеть. Финальное решение всегда за HR-специалистом: нейросеть только предлагает статус, человек решает."], ["У меня мало опыта. Есть смысл откликаться?", "Есть. Формальные требования — опыт, образование, дипломы — весят в оценке мало, примерно 15%. Ноль опыта при сильных навыках — не автоматический отказ, а большой стаж без умений — не автоматический приём.\n\nРасскажите честно, что умеете и как именно пользовались навыками: нейросеть и HR увидят ваши ответы целиком, а не только цифру стажа. Сильные примеры из практики весят больше формального опыта."], ["Работа удалённая или в офисе? Какой график?", "Формат гибридный: часть недели в офисе, часть — удалённо, детали зависят от команды и обсуждаются с HR. График стандартный, 5/2.\n\nНа собеседовании бот спросит, какой формат подходит вам, — HR увидит это в заявке."], ["Какая зарплата?", "Точную вилку называет HR при личном общении: она зависит от вашего опыта и результата собеседования. Бот зарплату не обещает и не торгуется — это разговор с человеком."], ["Что означают статусы заявки?", "У каждой заявки один из четырёх статусов:\n\n✅ принята — HR выбрал вас, ждите сообщения и плана первых недель;\n🟡 требуется уточнение — в целом подходите, но HR хочет задать дополнительные вопросы;\n⚪ недостаточно данных — ответов мало или они слишком общие, судить о кандидате сложно;\n🔴 отклонена — под эту вакансию сейчас нужен другой профиль.\n\nСначала статус предлагает нейросеть, потом его подтверждает или меняет HR."], ["Что делать, если заявку отклонили?", "Не расстраивайтесь: отказ по одной вакансии не значит, что вы плохой специалист. Можно пройти собеседование ещё раз, ответив подробнее и с примерами, или попробовать другую вакансию, если ваш профиль ближе к ней. Запрета на повторный отклик нет."]];
@@ -975,75 +765,14 @@ function finishInterview(){
     setTimeout(()=>tg.sendData(data),900);
     return;
   }
-  setTimeout(()=>{
-    const id=Math.max(...APPS.map(a=>a.id))+1;
-    APPS.unshift({
-      id, name:interview.name||'Без имени', demo:false,
-      vacancy:VAC_TITLES[interview.vacancy], vacancy_key:interview.vacancy,
-      status:'недостаточно данных',
-      overall:null, scores:{},
-      summary:'Заявка только что отправлена из мини-приложения. В настоящем приложении здесь сразу появится анализ нейросети.',
-      strengths:[], shortcomings:['Анализ нейросети ещё не выполнен.'],
-      verdict:'Ожидает анализа.',
-      answers
-    });
-    currentId=id;
-    renderStats(); renderFilters(); renderList();
-    go('s-queue');
-  },1900);
+  setTimeout(()=>go('s-queue'),1900);
 }
 document.getElementById('faq-list').innerHTML=FAQ.map(([q,a],i)=>`
   <details><summary><span class="qn">${String(i+1).padStart(2,'0')}</span>${esc(q)}</summary>
   <div class="ans">${esc(a).replace(/\n/g,'<br>')}</div></details>`).join('');
 
-/* код доступа HR */
-function openGate(){ pendingScreen='s-hr'; go('s-gate'); clearCode(); }
-function clearCode(){
-  document.querySelectorAll('#code-row input').forEach(i=>i.value='');
-  document.getElementById('code-err').textContent='';
-}
 function blurAll(){ if(document.activeElement) document.activeElement.blur(); }
-function exitGate(){ blurAll(); clearCode(); go('s-start'); }
-document.querySelectorAll('#code-row input').forEach((inp,i,all)=>{
-  inp.addEventListener('input',()=>{
-    inp.value=inp.value.replace(/\D/g,'').slice(0,1);
-    if(inp.value && i<2) all[i+1].focus();
-    if(i===2 && inp.value) checkCode();
-  });
-  inp.addEventListener('keydown',e=>{
-    if(e.key==='Backspace' && !inp.value && i>0) all[i-1].focus();
-  });
-});
-let codeAttempts=0, codeLockedUntil=0;
-function checkCode(){
-  const err=document.getElementById('code-err');
-  if(Date.now()<codeLockedUntil){
-    err.textContent='Слишком много попыток. Подождите '+Math.ceil((codeLockedUntil-Date.now())/1000)+' с.';
-    return;
-  }
-  const code=[...document.querySelectorAll('#code-row input')].map(i=>i.value).join('');
-  if(code==='111'){
-    codeAttempts=0;
-    blurAll(); clearCode();
-    hrUnlocked=true;
-    if(pendingScreen==='s-detail') renderDetail(currentId);
-    go(pendingScreen);
-  }else{
-    codeAttempts++;
-    if(codeAttempts>=5){
-      codeLockedUntil=Date.now()+60000; codeAttempts=0;
-      err.textContent='Слишком много попыток. Ввод заблокирован на 60 секунд.';
-    }else{
-      err.textContent='Неверный код. Панель HR закрыта для посторонних.';
-    }
-    const row=document.getElementById('code-row');
-    row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
-    clearCode();
-  }
-}
-function lockHR(){ hrUnlocked=false; go('s-start'); }
 
-renderStats(); renderFilters(); renderList(); renderDetail(currentId);
 const tg = window.Telegram && window.Telegram.WebApp;
 if(tg){ tg.ready(); tg.expand(); }
 function applyTheme(t){
